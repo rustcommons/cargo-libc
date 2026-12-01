@@ -35,9 +35,9 @@ dependencies = [
 
 [[package]]
 name = "libc-abi-tools"
-version = "0.6.0"
+version = "0.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "368579c7f6401ead63390c8c273da9d9840a905438b62e603917bb169e084d6e"
+checksum = "3888bf197d59766f38d3f60b58ff568551655c1d1cf3a6e0c5562a2390c75447"
 dependencies = [
  "glibc-abilists",
  "glibc-provider-sources",
