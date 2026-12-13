@@ -47,7 +47,7 @@ jobs:
           ref: ${{ inputs.candidate_ref }}
           path: candidate
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@547f64eaa184fd62768e02b77019e5408713ca53 # 1.90.0
+      - uses: dtolnay/rust-toolchain@532739a547c01aa70c7d8df1c06fd72b37f86102 # 1.90.0
         with:
           components: rustfmt, clippy
       - name: Prepare disposable consumer and source overrides
@@ -108,15 +108,15 @@ jobs:
           source_mode = os.environ['INTEGRATION_MODE'] == 'source'
           manifest_data = tomllib.loads(Path('Cargo.toml').read_text())
           expected_versions = {'cargo-libc': '0.7.1',
-                               'libc-abi-tools': '0.6.0', 'kernel-abi-tools': '0.6.1',
+                               'libc-abi-tools': '0.6.1', 'kernel-abi-tools': '0.6.1',
                                'linux-abi-scan': '0.6.1', 'linux-targets': '0.6.1',
-                               'glibc-abilists': '0.1.2', 'glibc-provider-sources': '0.1.1'}
+                               'glibc-abilists': '0.1.2', 'glibc-provider-sources': '0.1.2'}
           assert {p['name']: p['version'] for p in data['packages']} == expected_versions
           lock = tomllib.loads(Path('Cargo.lock').read_text())
           assert {p['name']: p['version'] for p in lock['package']} == expected_versions
           expected_checksums = {
               'glibc-abilists': '0f76191d504fe7944029bf5ac1e3ee901b050e7ce3fc946fa2661a9094045287',
-              'glibc-provider-sources': 'da10605d1cab20eb0ab8cf7ebe19b619737618578dc8c74e6c62a57e1a7ec440',
+              'glibc-provider-sources': '9b4d1df86e7b877bcf4a6b77832466d590dd489aa2ac5a72fec51ad48edec450',
               'kernel-abi-tools': 'c9b45684cc8e511bce6cc2faeeedbb2bc61ea83999af084996eeaaf46731410e',
               'linux-abi-scan': '24731c0b81bd30c6c78e58d51e5f7454dd5131fb42c6243df01a36f93b01e468',
               'linux-targets': '56e731b038e838d441d01f141330c5569ca44c34e04c0780a90d6a54e1270792',
@@ -124,7 +124,7 @@ jobs:
           assert {p['name']: p['checksum'] for p in lock['package'] if p['name'] in expected_checksums} == expected_checksums
           if not source_mode:
               root = next(p for p in lock['package'] if p['name'] == 'libc-abi-tools')
-              with urllib.request.urlopen('https://crates.io/api/v1/crates/libc-abi-tools/0.6.0', timeout=60) as response:
+              with urllib.request.urlopen('https://crates.io/api/v1/crates/libc-abi-tools/0.6.1', timeout=60) as response:
                   published = json.load(response)['version']
               assert root['checksum'] == published['checksum'] and not published['yanked']
           assert manifest_data['dependencies'] == {
@@ -288,7 +288,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@92e73e19cbfb3981e63ef478a16f95f415e634d3 # 1.99.0
+      - uses: dtolnay/rust-toolchain@c45f46d541e3dc26a86abfd256b18729ac90892f # 1.99.0
         with:
           components: rustfmt, clippy
       - run: cargo fetch --locked
@@ -311,7 +311,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@547f64eaa184fd62768e02b77019e5408713ca53 # 1.90.0
+      - uses: dtolnay/rust-toolchain@532739a547c01aa70c7d8df1c06fd72b37f86102 # 1.90.0
       - run: cargo fetch --locked
       - run: cargo check --all-targets --locked --offline
 
@@ -327,7 +327,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@547f64eaa184fd62768e02b77019e5408713ca53 # 1.90.0
+      - uses: dtolnay/rust-toolchain@532739a547c01aa70c7d8df1c06fd72b37f86102 # 1.90.0
       - name: Install published 0.7.1 into a clean root and exercise helpers
         run: |
           set -euo pipefail
@@ -364,7 +364,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@547f64eaa184fd62768e02b77019e5408713ca53 # 1.90.0
+      - uses: dtolnay/rust-toolchain@532739a547c01aa70c7d8df1c06fd72b37f86102 # 1.90.0
         with:
           components: rustfmt, clippy
       - name: Native prerequisites
@@ -419,7 +419,7 @@ jobs:
           ref: 9c248300f1e2ab20ce34dc4b227eb322e33e4c93
           path: consumer
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@263313d2989f864a2b8613f97277288638e7d8f8 # 1.99.1
+      - uses: dtolnay/rust-toolchain@d7828c2ed39c218db364800868e9ed9d0a58324c # 1.99.1
       - name: Prepare exact tools and record public source identities
         shell: bash
         run: |
