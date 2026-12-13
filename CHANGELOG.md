@@ -13,6 +13,7 @@ Historical GitHub Release backfill is complete for the eight tags through 0.3.0;
 
 ### Repository
 
+- Re-pin `dtolnay/rust-toolchain` to the current heads of its per-version branches. The maintainer regenerated them, which left the old pins without branch history, and zizmor reported them as impostor commits. The installed toolchain versions are unchanged.
 - Refresh the root and fuzz lockfiles (glibc-provider-sources 0.1.2, whose license expression is unchanged; transitive fuzz-tool updates), move the version-scoped license exception to glibc-provider-sources 0.1.2, and align the release candidate check with the locked libc-abi-tools 0.6.1 and glibc-provider-sources 0.1.2. No product behavior change.
 - Disable cross-run cache access in manual candidate integration so source
   candidates cannot write cache entries consumed by trusted runs. Record the
