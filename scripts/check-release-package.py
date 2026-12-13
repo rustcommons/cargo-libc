@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Audit the 0.7.1 package against official cargo-libc 0.7.0, without overrides."""
+"""Audit the next cargo-libc package against the official 0.7.1 crate, without overrides."""
 import hashlib
 import io
 import json
@@ -12,20 +12,21 @@ import urllib.request
 
 package, evidence = map(Path, sys.argv[1:3])
 evidence.mkdir(parents=True, exist_ok=True)
-BASE_VERSION = '0.7.0'
-BASE_SHA = 'b6b7d6a7e43d76a3a22b19c784b97f234eb9e1538a3341a222b42d7ebd0c3b5d'
-BASE_COMMIT = '6317117a2bea3644fa0cba11df5ac61448fd7408'
-# The three linux-abi-tools crates move together; libc-abi-tools stays 0.6.0.
-MOVED = {
-    'kernel-abi-tools': ('0.3.3', '0.6.1', 'c9b45684cc8e511bce6cc2faeeedbb2bc61ea83999af084996eeaaf46731410e'),
-    'linux-abi-scan': ('0.3.3', '0.6.1', '24731c0b81bd30c6c78e58d51e5f7454dd5131fb42c6243df01a36f93b01e468'),
-    'linux-targets': ('0.3.0', '0.6.1', '56e731b038e838d441d01f141330c5569ca44c34e04c0780a90d6a54e1270792'),
+BASE_VERSION = '0.7.1'
+BASE_SHA = 'c6e51758ceec7a6484ed8132fe0f52bb2a448d68b352db3a22c272380fcadcc3'
+BASE_LEN = 86919
+BASE_FILES = 29
+BASE_COMMIT = '15d27d50d7be9b5d7e2822e47b493147fb382c3a'
+# Manifest dependency requirement changes since 0.7.1: (before, after, locked checksum).
+MOVED = {}
+# Lock-only moves since 0.7.1 (manifest requirements unchanged): (before, after, checksum).
+LOCK_MOVED = {
+    'libc-abi-tools': ('0.6.0', '0.6.1', '3888bf197d59766f38d3f60b58ff568551655c1d1cf3a6e0c5562a2390c75447'),
+    'glibc-provider-sources': ('0.1.1', '0.1.2', '9b4d1df86e7b877bcf4a6b77832466d590dd489aa2ac5a72fec51ad48edec450'),
 }
-# Packaged source changed since 0.7.0 only by cfg(fuzzing) entry points (not
-# compiled in shipped builds) and a README badge.
-ADDED = {'src/fuzzing.rs'}
-SOURCE_CHANGED = {'README.md', 'src/cli.rs', 'src/clock_named.rs', 'src/lib.rs'}
-LOCKED_FROM = {'kernel-abi-tools': '0.3.3', 'linux-abi-scan': '0.3.3', 'linux-targets': '0.3.3'}
+# Packaged source changed since 0.7.1 only by the README's release-verification section.
+ADDED = set()
+SOURCE_CHANGED = {'README.md'}
 REGISTRY = 'registry+https://github.com/rust-lang/crates.io-index'
 
 
@@ -57,16 +58,15 @@ def payload(data, prefix):
 
 
 version = tomllib.loads(Path('Cargo.toml').read_text())['package']['version']
-assert version == '0.7.1', version
 baseline = get(f'https://static.crates.io/crates/cargo-libc/cargo-libc-{BASE_VERSION}.crate')
-assert sha(baseline) == BASE_SHA and len(baseline) == 85624
+assert sha(baseline) == BASE_SHA and len(baseline) == BASE_LEN
 registry = json.loads(get(f'https://crates.io/api/v1/crates/cargo-libc/{BASE_VERSION}'))['version']
 assert registry['checksum'] == BASE_SHA and registry['yanked'] is False
 (evidence / f'official-cargo-libc-{BASE_VERSION}.crate').write_bytes(baseline)
 old = payload(baseline, f'cargo-libc-{BASE_VERSION}')
 candidate = package.read_bytes()
 new = payload(candidate, 'cargo-libc-' + version)
-assert len(old) == 28 and len(new) == 29 and new.keys() - old.keys() == ADDED, sorted(new.keys() ^ old.keys())
+assert len(old) == BASE_FILES and len(new) == BASE_FILES + len(ADDED) and new.keys() - old.keys() == ADDED, sorted(new.keys() ^ old.keys())
 assert not old.keys() - new.keys()
 assert json.loads(old['.cargo_vcs_info.json'])['git']['sha1'] == BASE_COMMIT
 head = git('rev-parse', 'HEAD').decode().strip()
@@ -92,15 +92,8 @@ for name in ['Cargo.toml.orig', 'Cargo.toml']:
         else:
             assert dep['version'] == before, (crate, dep)
             dep['version'] = after
-    # The only other manifest change declares the cargo-fuzz cfg.
-    # Cargo's normalized Cargo.toml adds the default `priority = 0`.
-    lint = dict(current['lints']['rust']['unexpected_cfgs'])
-    if name == 'Cargo.toml':
-        assert lint.pop('priority') == 0, lint
-    assert current['lints'] == {'rust': current['lints']['rust']} and len(current['lints']['rust']) == 1
-    assert lint == {'level': 'warn', 'check-cfg': ['cfg(fuzzing)']}, current['lints']
-    assert 'lints' not in previous
-    previous['lints'] = current['lints']
+    # 0.7.1 already declares the cargo-fuzz cfg lint; it must be unchanged.
+    assert previous.get('lints') == current.get('lints'), name
     assert previous == current, name
     assert not current.get('patch') and not current.get('replace')
 for dep in current['dependencies'].values():
@@ -108,9 +101,9 @@ for dep in current['dependencies'].values():
 previous = tomllib.loads(old['Cargo.lock'].decode())
 current = tomllib.loads(new['Cargo.lock'].decode())
 next(p for p in previous['package'] if p['name'] == 'cargo-libc')['version'] = version
-for crate, (_, after, checksum) in MOVED.items():
+for crate, (before, after, checksum) in {**MOVED, **LOCK_MOVED}.items():
     entry = next(p for p in previous['package'] if p['name'] == crate)
-    assert entry['version'] == LOCKED_FROM[crate], (crate, entry['version'])
+    assert entry['version'] == before, (crate, entry['version'])
     entry['version'] = after
     entry['checksum'] = checksum
 assert previous == current, 'unrelated lock entries must remain unchanged'
