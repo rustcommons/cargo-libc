@@ -108,15 +108,15 @@ jobs:
           source_mode = os.environ['INTEGRATION_MODE'] == 'source'
           manifest_data = tomllib.loads(Path('Cargo.toml').read_text())
           expected_versions = {'cargo-libc': '0.7.1',
-                               'libc-abi-tools': '0.6.0', 'kernel-abi-tools': '0.6.1',
+                               'libc-abi-tools': '0.6.1', 'kernel-abi-tools': '0.6.1',
                                'linux-abi-scan': '0.6.1', 'linux-targets': '0.6.1',
-                               'glibc-abilists': '0.1.2', 'glibc-provider-sources': '0.1.1'}
+                               'glibc-abilists': '0.1.2', 'glibc-provider-sources': '0.1.2'}
           assert {p['name']: p['version'] for p in data['packages']} == expected_versions
           lock = tomllib.loads(Path('Cargo.lock').read_text())
           assert {p['name']: p['version'] for p in lock['package']} == expected_versions
           expected_checksums = {
               'glibc-abilists': '0f76191d504fe7944029bf5ac1e3ee901b050e7ce3fc946fa2661a9094045287',
-              'glibc-provider-sources': 'da10605d1cab20eb0ab8cf7ebe19b619737618578dc8c74e6c62a57e1a7ec440',
+              'glibc-provider-sources': '9b4d1df86e7b877bcf4a6b77832466d590dd489aa2ac5a72fec51ad48edec450',
               'kernel-abi-tools': 'c9b45684cc8e511bce6cc2faeeedbb2bc61ea83999af084996eeaaf46731410e',
               'linux-abi-scan': '24731c0b81bd30c6c78e58d51e5f7454dd5131fb42c6243df01a36f93b01e468',
               'linux-targets': '56e731b038e838d441d01f141330c5569ca44c34e04c0780a90d6a54e1270792',
@@ -124,7 +124,7 @@ jobs:
           assert {p['name']: p['checksum'] for p in lock['package'] if p['name'] in expected_checksums} == expected_checksums
           if not source_mode:
               root = next(p for p in lock['package'] if p['name'] == 'libc-abi-tools')
-              with urllib.request.urlopen('https://crates.io/api/v1/crates/libc-abi-tools/0.6.0', timeout=60) as response:
+              with urllib.request.urlopen('https://crates.io/api/v1/crates/libc-abi-tools/0.6.1', timeout=60) as response:
                   published = json.load(response)['version']
               assert root['checksum'] == published['checksum'] and not published['yanked']
           assert manifest_data['dependencies'] == {

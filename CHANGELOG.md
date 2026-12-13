@@ -13,6 +13,7 @@ Historical GitHub Release backfill is complete for the eight tags through 0.3.0;
 
 ### Repository
 
+- Refresh the root and fuzz lockfiles (glibc-provider-sources 0.1.2, whose license expression is unchanged; transitive fuzz-tool updates), move the version-scoped license exception to glibc-provider-sources 0.1.2, and align the release candidate check with the locked libc-abi-tools 0.6.1 and glibc-provider-sources 0.1.2. No product behavior change.
 - Disable cross-run cache access in manual candidate integration so source
   candidates cannot write cache entries consumed by trusted runs. Record the
   per-alert CodeQL triage, including mode-exclusive false-positive paths.
