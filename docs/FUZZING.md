@@ -79,3 +79,13 @@ target's seeds.
 Both upload crash reports as SARIF to code scanning (category `clusterfuzzlite`).
 A crash is a real bug: fix it with a regression unit test that reproduces it,
 or report it to the maintainers if the fix needs a product decision.
+
+## Image refresh (2026-12-15)
+
+The OSS-Fuzz builder and the two manylinux import images in
+`scripts/smoke-python-ext.sh` were refreshed against their official registries
+(`latest`). The builder still declares `RUSTUP_TOOLCHAIN=nightly-2025-09-05`;
+the build script retains its exact toolchain assertion. Image refresh is manual;
+Dependabot updates Cargo and Actions, not these digests. PR fuzzing and the Python
+extension CI job validate the refreshed images before merge. This is repository
+maintenance, not a new runtime qualification claim.
