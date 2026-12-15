@@ -63,9 +63,9 @@ done
 if [ "${PYTHON_EXT_CONTAINERS:-0}" = 1 ]; then
   engine=${CONTAINER_ENGINE:-podman}
   # manylinux images keep their Python builds under /opt/python.
-  # Pinned by digest (quay.io :latest on 2026-11-18); refresh deliberately.
-  for pair in "2.17 quay.io/pypa/manylinux2014_x86_64@sha256:e6a785657009c612fe2a85fa933051d03a50ba62b1c5e47d62abcab546a2e423" \
-      "2.28 quay.io/pypa/manylinux_2_28_x86_64@sha256:d086f64cddcace250ef0f0073583c51b8298159303290a730c9f59bd91edfd2c"; do
+  # Pinned by digest (quay.io :latest on 2026-12-15); refresh deliberately.
+  for pair in "2.17 quay.io/pypa/manylinux2014_x86_64@sha256:87d00d62fe5a878c2ac82a1b6dd025b930ff665db6204298eff11f5d13cd0c35" \
+      "2.28 quay.io/pypa/manylinux_2_28_x86_64@sha256:a68affc83eb85ea2d53c3ae9a72166148da53633b0a0e78b09b4ada08d958f5e"; do
     set -- $pair
     wheel=$(ls "$test_dir"/*-manylinux_2_${1#2.}_x86_64*.whl 2>/dev/null) || continue
     "$engine" run --rm -v "$wheel:/w/$(basename "$wheel"):ro" -v "$example/check.py:/w/check.py:ro" "$2" \

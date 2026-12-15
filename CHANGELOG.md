@@ -13,6 +13,9 @@ Historical GitHub Release backfill is complete for the eight tags through 0.3.0;
 
 ### Repository
 
+- Refresh the OSS-Fuzz Rust builder and both manylinux Python import images to
+  their 2026-12-15 registry digests. Repository-only qualification maintenance.
+
 - Rebase the release package audit (`scripts/check-release-package.py`) onto the published 0.7.1 crate, with explicit lock-only moves for libc-abi-tools 0.6.1 and glibc-provider-sources 0.1.2. Any other lock or manifest difference still fails.
 - Re-pin `dtolnay/rust-toolchain` to the current heads of its per-version branches. The maintainer regenerated them, which left the old pins without branch history, and zizmor reported them as impostor commits. The installed toolchain versions are unchanged.
 - Refresh the root and fuzz lockfiles (glibc-provider-sources 0.1.2, whose license expression is unchanged; transitive fuzz-tool updates), move the version-scoped license exception to glibc-provider-sources 0.1.2, and align the release candidate check with the locked libc-abi-tools 0.6.1 and glibc-provider-sources 0.1.2. No product behavior change.
