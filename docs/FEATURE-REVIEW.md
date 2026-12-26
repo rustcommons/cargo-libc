@@ -6,8 +6,8 @@ Current scope is in the [user guide](USER-GUIDE.md),
 [requirements index](REQUIREMENTS.md) and [0.2.2 release record](RELEASE-0.2.2.md).
 
 Review prepared 2026-10-10. This is a decision inventory, **not an approved
-commitment to implement every feature**. All new scope decisions remain pending
-user review. Existing functionality stays qualified only within its documented
+commitment to implement every feature**. New scope decisions other than E13 and E04 remain pending
+user review; see the dated decision ledger. Existing functionality stays qualified only within its documented
 host/target/provider scope.
 
 ## Product mission and naming gate
@@ -143,7 +143,7 @@ main reason users install the tool without revisiting the product mission.
 These are proposed user benefits, **not claims that Zig/cargo-zigbuild lack every
 similar capability**. Dedicated commands are distinguished from backend behavior
 and external tools. Upstream differences should be rechecked before any marketing
-claim. All decisions are pending.
+claim. E13 and E04 are approved below; all other new decisions remain pending.
 
 | ID / scope | Enhancement | Current foundation | Proposal / cost | Acceptance or review gate |
 | --- | --- | --- | --- | --- |
@@ -195,8 +195,18 @@ workflow. A feature review does not authorize a rename or SDK publication.
 | Feature IDs | Proposed disposition | User decision | Notes |
 | --- | --- | --- | --- |
 | F01/F02 | Retain qualified behavior | Authorized by proceed instructions; complete within tested scope | Evidence recorded below and in VALIDATION.md |
-| F03-F36 and E01-E16 | As stated per row | Pending individual implementation/review | Inventory is not approval of all proposed features |
+| E13 | Friendly missing-target/tool diagnostics | Approved 2026-12-26 | Implement first in cargo-libc; explain missing Rust std target, required cc/ld/binutils/Clang or provider with exact next commands; test each diagnostic; never install automatically. |
+| E04 | Actionable symbol provenance/errors | Approved 2026-12-26 | Implement after E13 in cargo-libc; human/JSON reports identify symbol/version/library/provider evidence and object/crate when determinable, otherwise unknown; real fixtures; reviewable alternatives without rewriting code. Stop and report before changing the producer if unpublished data/API is needed. |
+| F03-F36 and E01-E03/E05-E12/E14-E16 | As stated per row | Pending individual implementation/review | Existing implemented scope is retained; no new work on any other item, including F13, E02, E01 or E03. |
 | Product mission / `cargo-libc` name | Retain for libc compatibility and optional coordination | Pending review of expanded scope | Revisit if broader toolchain/platform management becomes primary |
+
+Owner instruction, 2026-12-26: **E13 first, then E04; stop after E04.**
+Approval is limited to these two cargo-libc changes, not producer changes.
+The owner authorized a cargo-libc release once both changes are merged and
+qualified. Each change goes through a separate PR; no agent merge is authorized.
+The release PR will be requested separately, with the version chosen under
+[RELEASING.md](RELEASING.md), the package audit and candidate-integration pins
+updated. This records authorization, not implementation or qualification.
 
 See [ROADMAP.md](ROADMAP.md) for open work and [VALIDATION.md](../VALIDATION.md) for what was tested.
 

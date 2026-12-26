@@ -26,6 +26,15 @@ your tests under a simulation of the target's kernel.
 - [How the build is controlled](#how-the-build-is-controlled)
 - [Reference](#reference)
 
+### Approved diagnostics work (not yet implemented)
+
+On 2026-12-26 the owner approved E13 (missing-target/tool/provider guidance)
+first, then E04 (symbol provenance and actionable compatibility errors).
+These are planned changes, not current CLI/JSON behavior. No automatic
+installation or code rewriting is authorized. All other new feature scope
+remains pending; work stops after E04. See the
+[decision ledger](FEATURE-REVIEW.md#decision-ledger) for gates and release scope.
+
 ### Duplicate value options (0.6.0)
 
 Release 0.6.0 rejects repeated value options owned by cargo-libc,

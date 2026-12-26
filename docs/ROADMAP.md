@@ -1,5 +1,24 @@
 # Roadmap
 
+## Approved diagnostics work (2026-12-26)
+
+- [ ] E13: friendly missing-target/tool/provider diagnostics, exact next commands,
+  no automatic installation, and tests for each diagnostic. Implement first.
+- [ ] E04: actionable symbol/version/library/provider evidence in human and JSON
+  reports, object/crate provenance where determinable (otherwise unknown),
+  reviewable alternatives and real fixtures. Implement after E13.
+
+**Stop after E04.** All other new F/E scope remains pending owner review,
+including F13, E02, E01 and E03. Retain already implemented behavior.
+If E04 needs unpublished libc-abi-tools data/API, stop and report before changing
+the producer; authorization covers cargo-libc only.
+
+The owner authorized release after both changes are merged and qualified; the
+release PR will be requested separately. Apply the versioning policy and update
+the release package audit and candidate-integration pins in that PR.
+See the [decision ledger](FEATURE-REVIEW.md#decision-ledger); these are planned
+changes, not shipped features.
+
 ## Standard release pipeline (pilot)
 
 cargo-libc adopted the Rust Commons

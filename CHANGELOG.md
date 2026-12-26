@@ -13,6 +13,9 @@ Historical GitHub Release backfill is complete for the eight tags through 0.3.0;
 
 ### Documentation
 
+- Record the 2026-12-26 approval of E13 then E04, the stop-after-E04 boundary,
+  and conditional cargo-libc release authorization. Implementation remains planned.
+
 - Add a dated December 2026 glibc advisory assessment: five runtime-only
   verdicts, distribution update guidance without a program rebuild, and a
   revision-pinned OpenSSL lockfile check across four Rust Commons repositories.
