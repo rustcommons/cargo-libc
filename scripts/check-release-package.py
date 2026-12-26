@@ -24,9 +24,9 @@ LOCK_MOVED = {
     'libc-abi-tools': ('0.6.0', '0.6.1', '3888bf197d59766f38d3f60b58ff568551655c1d1cf3a6e0c5562a2390c75447'),
     'glibc-provider-sources': ('0.1.1', '0.1.2', '9b4d1df86e7b877bcf4a6b77832466d590dd489aa2ac5a72fec51ad48edec450'),
 }
-# Exact packaged source delta since 0.7.1, including E13 diagnostics.
-ADDED = {'src/diagnostic.rs'}
-SOURCE_CHANGED = {'README.md', 'src/cc.rs', 'src/cli.rs', 'src/lib.rs', 'src/toolchain.rs'}
+# Exact packaged source delta since 0.7.1, including E13 and E04 diagnostics.
+ADDED = {'src/diagnostic.rs', 'src/symbols.rs'}
+SOURCE_CHANGED = {'README.md', 'src/cc.rs', 'src/cli.rs', 'src/lib.rs', 'src/toolchain.rs', 'src/report.rs', 'src/elf/exact.rs'}
 REGISTRY = 'registry+https://github.com/rust-lang/crates.io-index'
 
 

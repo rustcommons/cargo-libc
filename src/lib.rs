@@ -49,5 +49,6 @@ mod output;
 mod provider;
 mod report;
 pub mod simulate;
+mod symbols;
 pub mod toolchain;
 mod version;

@@ -13,6 +13,7 @@ pub struct Assessment {
     pub errors: Vec<String>,
     pub notes: Vec<String>,
     pub highest_required: Option<Version>,
+    pub(crate) symbols: Option<crate::symbols::Diagnostics>,
 }
 
 /// The tier 1 scan requested on `inspect` (`--distro`, `--kernel`, `--scan`).
@@ -121,6 +122,7 @@ pub fn assess(info: &ElfInfo, ceiling: Option<Version>) -> Assessment {
         errors: Vec::new(),
         notes: Vec::new(),
         highest_required: None,
+        symbols: None,
     };
     for need in &info.versions {
         let Some(suffix) = need.name.strip_prefix("GLIBC_") else {
@@ -263,7 +265,7 @@ pub fn render(
                 "\"needed\":{},\"rpath\":{},\"runpath\":{},\"version_requirements\":[{}],",
                 "\"max_glibc\":{},\"highest_required_numeric_glibc\":{},",
                 "\"direct_glibc_requirement_check\":{},\"errors\":{},\"notes\":{},",
-                "\"scan\":{},",
+                "\"scan\":{},\"glibc_symbol_check\":{},",
                 "\"transitive_dependencies_checked\":false,\"runtime_tested\":false}}"
             ),
             quote_json(&path.to_string_lossy()),
@@ -282,7 +284,11 @@ pub fn render(
             quote_json(check),
             json_strings(&assessment.errors),
             json_strings(&assessment.notes),
-            scan.map_or("null".into(), scan_json)
+            scan.map_or("null".into(), scan_json),
+            assessment
+                .symbols
+                .as_ref()
+                .map_or("null".into(), |s| s.json())
         );
     }
     let mut lines = vec![
@@ -318,8 +324,11 @@ pub fn render(
     for note in &assessment.notes {
         lines.push(format!("  NOTE: {note}"));
     }
+    if let Some(symbols) = &assessment.symbols {
+        lines.push(symbols.text());
+    }
     match scan {
-        None => lines.push("Scope: direct ELF version requirements only. Dependent libraries, CPU/kernel requirements, dynamically loaded plugins, and runtime behavior are not checked. For the tier 1 kernel scan, run cargo libc inspect with --distro or --kernel.".into()),
+        None => lines.push("Scope: direct ELF metadata and requested glibc symbol/version pairs only. Dependent libraries, CPU/kernel requirements, dynamically loaded plugins, and runtime behavior are not checked. For the tier 1 kernel scan, run cargo libc inspect with --distro or --kernel.".into()),
         Some(scan) => {
             lines.push(format!(
                 "Tier 1 scan (linux-abi-scan{}): {}",
@@ -367,7 +376,8 @@ pub(crate) fn inspect_file_with_libgcc(
         }
         None => (ceiling, None),
     };
-    let assessment = assess(&info, ceiling);
+    let mut assessment = assess(&info, ceiling);
+    assessment.symbols = Some(crate::symbols::assess(&bytes, ceiling, None));
     let comparison =
         target_libgcc.map(|target| crate::gcc::compare(path, &bytes, &info, target, ceiling));
     let mut rendered = render(path, &info, &assessment, ceiling, scan.as_ref(), json);
@@ -382,6 +392,7 @@ pub(crate) fn inspect_file_with_libgcc(
     }
     crate::output::line(format_args!("{rendered}"))?;
     let failed = !assessment.errors.is_empty()
+        || assessment.symbols.as_ref().is_some_and(|s| s.failed())
         || scan.as_ref().is_some_and(|s| !s.passed())
         || comparison.as_ref().is_some_and(|c| c.failed());
     Ok(if failed {

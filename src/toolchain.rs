@@ -598,6 +598,11 @@ fn verify_executable(
     let bytes = report::read_bytes(artifact)?;
     let info = crate::elf::inspect(&bytes)?;
     let mut assessment = report::assess(&info, Some(config.ceiling));
+    assessment.symbols = Some(crate::symbols::assess(
+        &bytes,
+        Some(config.ceiling),
+        config.provider.as_ref(),
+    ));
     if info.interpreter.as_deref() != Some(LOADER) {
         assessment.errors.push(format!(
             "expected dynamically linked executable with interpreter {LOADER:?}; got {:?}",
@@ -633,7 +638,9 @@ fn verify_executable(
             false
         )
     ))?;
-    Ok(assessment.errors.is_empty() && scan.as_ref().is_none_or(report::Scan::passed))
+    Ok(assessment.errors.is_empty()
+        && !assessment.symbols.as_ref().is_some_and(|s| s.failed())
+        && scan.as_ref().is_none_or(report::Scan::passed))
 }
 
 /// `cargo libc check|clippy|doc|rustc`: Cargo with the same managed target
