@@ -11,6 +11,12 @@ Historical GitHub Release backfill is complete for the eight tags through 0.3.0;
 
 ## [Unreleased]
 
+### Documentation
+
+- Explain how distribution glibc updates deliver runtime security fixes without
+  rebuilding, which glibc files are embedded, and glibc-provider's weekly
+  advisory checks for those files. Link the security guidance from the README.
+
 ### Repository
 
 - Refresh the OSS-Fuzz Rust builder and both manylinux Python import images to

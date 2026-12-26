@@ -104,6 +104,7 @@ completed. Ordinary releases retain this explicit coverage gap under the
 and the [roadmap](https://github.com/rustcommons/cargo-libc/blob/main/docs/ROADMAP.md).
 
 [Changelog](https://github.com/rustcommons/cargo-libc/blob/main/CHANGELOG.md) ·
+[Security updates](https://github.com/rustcommons/cargo-libc/blob/main/docs/USER-GUIDE.md#security-updates) ·
 [GitHub Releases](https://github.com/rustcommons/cargo-libc/releases) ·
 [Release policy and records](https://github.com/rustcommons/cargo-libc/blob/main/docs/RELEASING.md).
 The [requirements and documentation index](https://github.com/rustcommons/cargo-libc/blob/main/docs/REQUIREMENTS.md)
