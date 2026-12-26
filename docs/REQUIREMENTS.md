@@ -191,6 +191,7 @@ It is not a confirmed new runtime requirement or additional verification evidenc
 
 | Path / surface | Classification | Authority, scope and update rule |
 | --- | --- | --- |
+| [December 2026 security assessment](security/2026-12-glibc-advisories.md) | Dated advisory/dependency evidence | CL-REQ-036: five glibc verdicts at upstream snapshot 0d6b48e799156de3c700aa651932cbd4ea4742a8, official advisory links, and four revision-pinned root lockfile checks on 2026-12-26. Covers glibc/OpenSSL only; no general dependency or runtime qualification. |
 | [0.7.1 release](RELEASE-0.7.1.md), [user notes](releases/v0.7.1.md) | Release evidence | Published patch: linux-abi-tools 0.6.1 crate set with unchanged scan data/behavior; official identities, audited 0.7.0 delta, docs.rs and fresh registry installation. |
 | [0.7.0 release](RELEASE-0.7.0.md), [user notes](releases/v0.7.0.md) | Release evidence | Published provider-cache adoption; official identities, fresh registry installs and bounded source/container/helper checks; historical 0.6.0 is unchanged. |
 | [Provider-cache adoption](evals/2026-11-08-provider-cache-adoption.md) | Dated unreleased qualification | Real-registry minimum/lock adoption, permanent installed refresh gate, migration and qualification limits. |

@@ -847,6 +847,9 @@ startup files are being used.
 
 ## Security updates
 
+See the [December 2026 glibc advisory assessment](security/2026-12-glibc-advisories.md)
+for dated verdicts, user actions and the bounded OpenSSL dependency check.
+
 Programs built with cargo-libc are dynamically linked; static glibc linking is
 refused. They use the target system's glibc at run time. Security fixes in that
 shared glibc arrive by updating the distribution's glibc packages, without
