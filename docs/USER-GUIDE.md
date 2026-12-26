@@ -22,6 +22,7 @@ your tests under a simulation of the target's kernel.
 - [Python extensions (maturin)](#python-extensions-maturin)
 - [Troubleshooting](#troubleshooting)
 - [Limits](#limits)
+- [Security updates](#security-updates)
 - [How the build is controlled](#how-the-build-is-controlled)
 - [Reference](#reference)
 
@@ -843,6 +844,24 @@ startup files are being used.
   system libraries are not.
 - **Release status.** This is an early release (0.2). It does not replace testing on a
   real target (tier 3).
+
+## Security updates
+
+Programs built with cargo-libc are dynamically linked; static glibc linking is
+refused. They use the target system's glibc at run time. Security fixes in that
+shared glibc arrive by updating the distribution's glibc packages, without
+rebuilding the program.
+
+The only glibc code embedded in the program comes from the startup objects and
+`libc_nonshared.a` (plus the separate `libpthread_nonshared.a` for glibc releases
+before 2.28). These embedded parts do not change when the target system's glibc
+is updated.
+
+[glibc-provider](https://github.com/rustcommons/glibc-provider) runs a weekly
+check of glibc's official security advisories against exactly those embedded
+files and will announce any advisory that affects them. Such a fix may require
+updated build inputs and a rebuild. This check does not cover other dependencies
+or extend cargo-libc's [compatibility checks and limits](#limits).
 
 ## How the build is controlled
 
