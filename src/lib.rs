@@ -39,6 +39,7 @@ pub mod cc;
 pub mod cli;
 mod clock;
 mod clock_named;
+mod diagnostic;
 mod elf;
 #[cfg(all(fuzzing, unix))]
 #[doc(hidden)]
