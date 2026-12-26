@@ -1,0 +1,2 @@
+/usr/bin/ld.bfd: /tmp/libnew_api_dep-0123456789abcdef.rlib(new_api_dep.0.rcgu.o): reference to memfd_create
+/usr/bin/ld.bfd: /tmp/provider.so: definition of memfd_create

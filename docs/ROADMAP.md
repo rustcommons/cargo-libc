@@ -5,9 +5,9 @@
 - [x] E13: friendly missing-target/tool/provider diagnostics, exact next commands,
   no automatic installation, and tests for each diagnostic. Implemented in
   Unreleased before E04.
-- [ ] E04: actionable symbol/version/library/provider evidence in human and JSON
+- [x] E04: actionable symbol/version/library/provider evidence in human and JSON
   reports, object/crate provenance where determinable (otherwise unknown),
-  reviewable alternatives and real fixtures. Implement after E13.
+  reviewable alternatives and real fixtures. Implemented in Unreleased after E13.
 
 **Stop after E04.** All other new F/E scope remains pending owner review,
 including F13, E02, E01 and E03. Retain already implemented behavior.
@@ -18,7 +18,7 @@ The owner authorized release after both changes are merged and qualified; the
 release PR will be requested separately. Apply the versioning policy and update
 the release package audit and candidate-integration pins in that PR.
 See the [decision ledger](FEATURE-REVIEW.md#decision-ledger). E13 is implemented
-in Unreleased; E04 remains planned.
+with E04 in Unreleased; neither is a released version yet.
 
 ## Standard release pipeline (pilot)
 

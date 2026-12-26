@@ -67,6 +67,9 @@ pub fn elf(data: &[u8]) {
 
 /// Clang `-###` command-trace quoting and GNU linker-script tokens.
 pub fn linker_syntax(data: &[u8]) {
+    if let Ok(text) = std::str::from_utf8(data) {
+        let _ = black_box(crate::origin::reference(text, "memfd_create"));
+    }
     let first = crate::clock_named::quoted_args_limit(data, true);
     let all = crate::clock_named::quoted_args_limit(data, false);
     if let (Ok(first), Ok(all)) = (&first, &all) {

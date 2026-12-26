@@ -1,0 +1,2 @@
+GLIBC_2.2.5 { global: cargo_libc_absent_fixture; getpid; };
+GLIBC_2.27 { global: memfd_create; local: *; };

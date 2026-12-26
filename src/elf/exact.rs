@@ -1,4 +1,5 @@
-//! Optional bounded dynamic-symbol extraction. Legacy inspection never calls it.
+//! Bounded dynamic-symbol extraction for optional GCC and glibc pair evidence.
+//! Enumeration failures remain separate from the legacy version-node check.
 use super::*;
 use std::collections::{BTreeMap, BTreeSet};
 

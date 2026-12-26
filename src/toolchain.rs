@@ -573,6 +573,11 @@ pub(crate) fn build(
     if dry_run {
         return Ok(0);
     }
+    let evidence = crate::origin::Directory::new().ok();
+    if let Some(dir) = &evidence {
+        cmd.env(crate::origin::DIRECTORY, &dir.0)
+            .env(crate::origin::BASELINE, config.ceiling.to_string());
+    }
     let (status, artifacts) = run_cargo(&mut cmd)?;
     if !status.success() {
         return Ok(status.code().unwrap_or(1));
@@ -584,7 +589,12 @@ pub(crate) fn build(
     {
         return Err(format!("{} was not reported as an executable by this Cargo invocation; select an executable it actually built or found fresh", artifact.display()));
     }
-    let passed = verify_executable(config, artifact, scan)?;
+    let passed = verify_executable(
+        config,
+        artifact,
+        scan,
+        evidence.as_ref().map(|d| d.0.as_path()),
+    )?;
     Ok(if passed { 0 } else { 2 })
 }
 
@@ -594,10 +604,21 @@ fn verify_executable(
     config: &Toolchain,
     artifact: &Path,
     scan: Option<&ScanOptions>,
+    evidence: Option<&Path>,
 ) -> Result<bool, String> {
     let bytes = report::read_bytes(artifact)?;
     let info = crate::elf::inspect(&bytes)?;
     let mut assessment = report::assess(&info, Some(config.ceiling));
+    assessment.symbols = Some(crate::symbols::assess(
+        &bytes,
+        Some(config.ceiling),
+        config.provider.as_ref(),
+    ));
+    if let Some(trace) = evidence.and_then(|d| crate::origin::read(d, &bytes)) {
+        if let Some(symbols) = &mut assessment.symbols {
+            symbols.apply_trace(&trace);
+        }
+    }
     if info.interpreter.as_deref() != Some(LOADER) {
         assessment.errors.push(format!(
             "expected dynamically linked executable with interpreter {LOADER:?}; got {:?}",
@@ -633,7 +654,9 @@ fn verify_executable(
             false
         )
     ))?;
-    Ok(assessment.errors.is_empty() && scan.as_ref().is_none_or(report::Scan::passed))
+    Ok(assessment.errors.is_empty()
+        && !assessment.symbols.as_ref().is_some_and(|s| s.failed())
+        && scan.as_ref().is_none_or(report::Scan::passed))
 }
 
 /// `cargo libc check|clippy|doc|rustc`: Cargo with the same managed target
@@ -728,7 +751,7 @@ pub(crate) fn install(
         }
         let mut passed = true;
         for artifact in &artifacts {
-            passed &= verify_executable(config, artifact, scan)?;
+            passed &= verify_executable(config, artifact, scan, None)?;
         }
         if !passed {
             crate::output::diagnostic(format_args!("An installed executable failed the check above; remove it or rebuild for a newer target."))?;
@@ -1122,6 +1145,9 @@ pub fn run_linker(args: impl Iterator<Item = OsString>) -> Result<i32, String> {
     let status = cmd
         .status()
         .map_err(|e| crate::diagnostic::launch(e, &cmd, "Clang driver"))?;
+    if status.success() {
+        let _ = crate::origin::capture(&cmd);
+    }
     Ok(status.code().unwrap_or(1))
 }
 

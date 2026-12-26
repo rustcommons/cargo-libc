@@ -51,8 +51,8 @@ Use your chosen distribution/toolchain policy to acquire missing packages.
 Diagnostics never install tools, prepare an alternate mode, or execute the
 suggested commands. Existing explicitly selected provider preparation still runs.
 
-E13 is implemented in Unreleased. E04 symbol provenance remains planned next;
-all other new feature scope remains pending and work stops after E04. See the
+E13 and E04 are implemented in Unreleased. All other new feature scope remains
+pending and work stops after E04. See the
 [decision ledger](FEATURE-REVIEW.md#decision-ledger).
 
 ### Duplicate value options (0.6.0)
@@ -577,7 +577,9 @@ cargo libc inspect ./myapp --distro sles-12-sp5 --strict --json
 - the interpreter;
 - `DT_NEEDED`, RPATH and RUNPATH;
 - version requirements per library;
-- whether any `GLIBC_*` requirement exceeds `--max-glibc`.
+- whether any `GLIBC_*` requirement exceeds `--max-glibc`;
+- direct glibc symbol/version [baseline evidence](#symbol-evidence-unreleased)
+  when a baseline is selected.
 
 `--distro`/`--kernel`/`--scan` add the tier 1 scan, and `--json` produces
 machine-readable output. `--strict` also fails on scan warnings; `--verbose`
@@ -587,6 +589,64 @@ floor, using `--max-glibc` if supplied.
 `GLIBCXX_*`, `CXXABI_*` and `GCC_*` requirements are listed, but they are not glibc
 and are not checked against the ceiling. No target GCC symbol availability or
 dependency closure is validated; see [deployment checks](#deployment-runtime-prerequisites).
+
+### Symbol evidence (Unreleased)
+
+With `--max-glibc` (or a glibc floor selected by `--distro`), `inspect` also
+compares recorded public glibc symbol/version pairs against that exact release's
+bundled ABI lists. Post-build verification uses the same check. An incompatible
+pair reports the symbol, version, recorded library owner and ABI-list path, with
+the baseline release and a SHA-256 of the canonical snapshot TSV as evidence.
+For example, `memfd_create@GLIBC_2.27` from `libc.so.6` fails a 2.17 baseline.
+A symbol absent from the baseline also fails even if its version node is old
+enough. A weak symbol's absence is optional; a weak version node does not make
+a strong symbol optional. Existing version-node checks remain separate.
+
+For managed `cargo libc build`, a successful link whose artifact has rejected
+symbol pairs gets a second, diagnostic-only GNU ld.bfd link while rustc's inputs
+still exist. It uses `--trace-symbol` and a disposable output, preserving the
+real artifact and link result. The trace is associated with that artifact's
+SHA-256 for this invocation, then removed after verification. Reports name an
+originating object/archive member when the trace has exactly one referring
+input. Cargo-style `lib<crate>-<16-hex-hash>.rlib(member.o)` and
+`<crate>-<16-hex-hash>.<cgu>.rcgu.o` names additionally supply the crate name;
+this is a filename mapping, not authenticated package identity.
+
+`inspect` has no link step and keeps both origins `unknown`. Fresh Cargo outputs
+that were not relinked, response-file command lines, non-ld.bfd linkers, failed
+diagnostic relinks, whitespace/ambiguous paths, multiple referring objects or
+unrecognized filenames also retain `unknown` for the unavailable evidence.
+The diagnostic relink is best effort and does not replace the real link's result.
+LLD remains unqualified. Post-build reports additionally fingerprint the selected
+provider descriptor and identify its sysroot and release. `inspect` has no
+selected provider, so that field is null. ABI-list evidence is not proof of
+which runtime library the loader will select.
+
+Review the dependency/native object introducing the interface, build it against
+the selected baseline, consider a supported older API or dependency release,
+or explicitly raise the baseline if deployment policy permits. No code or
+symbol versions are rewritten automatically.
+
+JSON adds `glibc_symbol_check` with `schema_version: 1`, preserving existing
+fields and types. Its `status` is `not_requested`, `pass`, `fail` or `unknown`;
+`diagnostics` identifies rejected, optional-absent or unsupported pairs, and
+`alternatives` contains review suggestions. `provider_evidence` records the
+bundled snapshot source, target, release and `snapshot_tsv_sha256` (SHA-256 of
+`Snapshot::to_tsv(None)` UTF-8 bytes). Each diagnostic has `symbol`, `version`,
+`library`, `required`, `version_need_weak`, `reason`, `abilist`, `object` and
+`crate`. Schema version 1 is retained: origin fields now contain traced values
+when available and otherwise retain `unknown`. Consumers should tolerate added JSON fields. A newly proven missing
+mandatory pair now returns **2** even when `direct_glibc_requirement_check`
+(the pre-existing version-node result) is `pass`. This is a new refusal under
+the release policy and requires a minor version bump in the later release PR.
+
+An unsupported or incomplete symbol inventory reports `unknown`, never inferred
+absence or a successful comparison. It does not by itself change the exit
+status: independently validated version-node failures still return 2. Without
+a baseline the symbol check is `not_requested`. Unversioned imports, libraries
+outside the eight tracked public glibc libraries, transitive dependencies,
+plugins and runtime behavior are not validated. This remains tier 1 inspection,
+not runtime qualification.
 
 ### env
 

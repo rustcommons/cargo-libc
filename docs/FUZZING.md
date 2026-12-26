@@ -34,7 +34,7 @@ prove whole-process safety.
 | `sdk_header` | glibc `features.h` text from an SDK sysroot | `__GLIBC__`/`__GLIBC_MINOR__` extraction |
 | `cargo_message` | One line of Cargo `--message-format=json` output | The bounded JSON reader that finds executables |
 | `elf` | Arbitrary, usually malformed, ELF files | `inspect`'s dynamic metadata, symbol-version (Verneed/Verdef) reader and exact dynsym inventory |
-| `linker_syntax` | Clang `-###` traces and GNU linker scripts | Trace quoting and linker-script tokenization |
+| `linker_syntax` | Clang `-###` traces and GNU linker scripts | Trace quoting, linker-script tokenization and GNU ld reference-trace origins |
 
 The `elf` target asserts that the exact dynsym reader never succeeds where the
 metadata reader fails. `version` asserts that every accepted version displays
