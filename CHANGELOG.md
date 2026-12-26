@@ -13,6 +13,10 @@ Historical GitHub Release backfill is complete for the eight tags through 0.3.0;
 
 ### Documentation
 
+- Add a dated December 2026 glibc advisory assessment: five runtime-only
+  verdicts, distribution update guidance without a program rebuild, and a
+  revision-pinned OpenSSL lockfile check across four Rust Commons repositories.
+
 - Explain how distribution glibc updates deliver runtime security fixes without
   rebuilding, which glibc files are embedded, and glibc-provider's weekly
   advisory checks for those files. Link the security guidance from the README.
