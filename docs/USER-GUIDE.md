@@ -1,7 +1,7 @@
 # cargo-libc user guide
 
-Maintained guide for cargo-libc 0.6.0, published 2026-11-07. See the [requirements index](REQUIREMENTS.md)
-and [release evidence](RELEASE-0.5.0.md) for scope and verification limits.
+Maintained guide for cargo-libc 0.8.0 (release candidate; publication pending). See the [requirements index](REQUIREMENTS.md)
+and [release notes](releases/v0.8.0.md) for scope and verification limits.
 
 cargo-libc builds Rust programs on a current x86_64 Linux machine for older glibc
 releases. You choose the oldest glibc your users have, and cargo-libc links against
@@ -26,7 +26,7 @@ your tests under a simulation of the target's kernel.
 - [How the build is controlled](#how-the-build-is-controlled)
 - [Reference](#reference)
 
-### Missing targets, tools and providers (Unreleased)
+### Missing targets, tools and providers (0.8.0)
 
 Before configured `doctor` and Cargo build/check/test/run commands, cargo-libc
 probes `RUSTC` (or `rustc` on PATH) for the x86_64 Linux standard library.
@@ -51,7 +51,7 @@ Use your chosen distribution/toolchain policy to acquire missing packages.
 Diagnostics never install tools, prepare an alternate mode, or execute the
 suggested commands. Existing explicitly selected provider preparation still runs.
 
-E13 and E04 are implemented in Unreleased. All other new feature scope remains
+E13 and E04 are shipped in 0.8.0. All other new feature scope remains
 pending and work stops after E04. See the
 [decision ledger](FEATURE-REVIEW.md#decision-ledger).
 
@@ -578,7 +578,7 @@ cargo libc inspect ./myapp --distro sles-12-sp5 --strict --json
 - `DT_NEEDED`, RPATH and RUNPATH;
 - version requirements per library;
 - whether any `GLIBC_*` requirement exceeds `--max-glibc`;
-- direct glibc symbol/version [baseline evidence](#symbol-evidence-unreleased)
+- direct glibc symbol/version [baseline evidence](#symbol-evidence-080)
   when a baseline is selected.
 
 `--distro`/`--kernel`/`--scan` add the tier 1 scan, and `--json` produces
@@ -590,7 +590,7 @@ floor, using `--max-glibc` if supplied.
 and are not checked against the ceiling. No target GCC symbol availability or
 dependency closure is validated; see [deployment checks](#deployment-runtime-prerequisites).
 
-### Symbol evidence (Unreleased)
+### Symbol evidence (0.8.0)
 
 With `--max-glibc` (or a glibc floor selected by `--distro`), `inspect` also
 compares recorded public glibc symbol/version pairs against that exact release's
@@ -638,7 +638,7 @@ bundled snapshot source, target, release and `snapshot_tsv_sha256` (SHA-256 of
 when available and otherwise retain `unknown`. Consumers should tolerate added JSON fields. A newly proven missing
 mandatory pair now returns **2** even when `direct_glibc_requirement_check`
 (the pre-existing version-node result) is `pass`. This is a new refusal under
-the release policy and requires a minor version bump in the later release PR.
+the release policy and is the reason for the 0.8.0 minor version bump.
 
 An unsupported or incomplete symbol inventory reports `unknown`, never inferred
 absence or a successful comparison. It does not by itself change the exit

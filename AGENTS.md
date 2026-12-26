@@ -85,6 +85,13 @@ and an explicit coverage gap, not unavailable old-system infrastructure.
 
 ## Release documentation
 
+- Owner authorization, 2026-12-26: E13 (#57) then E04 (#58) are merged and CI
+  qualified. Prepare cargo-libc 0.8.0 as a release PR only, including the exact
+  package audit and candidate-integration pins. No tag, publication or merge is
+  authorized in this task. No producer release; libc-abi-tools stays 0.6.1 and
+  glibc-provider-sources stays 0.1.2. Stop after this release preparation; all
+  other new F/E scope remains pending.
+
 - For a repository that ships versioned software, maintain a root `CHANGELOG.md` with an `Unreleased` section and dated, user-facing entries for shipped versions. Record noteworthy changes and their user impact as work is completed; do not substitute a roadmap, Git tag, CI log or validation report for a changelog.
 - **Updating `CHANGELOG.md` is critical.** It is the source the release notes are written from, and the release gate refuses to publish without a dated `## [X.Y.Z] - YYYY-MM-DD` entry and `docs/releases/vX.Y.Z.md`. Add an `Unreleased` entry in the same PR as each noteworthy change, never later; a release PR only dates and moves those entries.
 - Before publishing a version, commit its release notes under `docs/releases/vX.Y.Z.md` and link them, the changelog, and the maintained release policy. Explain changes, upgrade or dependency impact, validation and known limits; distinguish software changes from documentation-only releases.
