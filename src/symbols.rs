@@ -270,11 +270,17 @@ mod tests {
     use super::*;
     #[test]
     fn selected_provider_fingerprint_survives_unknown_inventory() {
-        let descriptor = "libc-abi-provider-v1\ntarget\tx86_64-unknown-linux-gnu\nglibc\t2.17\nsysroot\t/sdk\nstubs\t/stubs\ngcc-startup\t/gcc\ncompiler-runtime\t/runtime\n";
-        let provider = Provider::parse(descriptor).unwrap();
+        let directory = crate::origin::Directory::new().unwrap();
+        let root = std::fs::canonicalize(&directory.0).unwrap();
+        let sysroot = root.join("sdk");
+        let descriptor = format!(
+            "libc-abi-provider-v1\ntarget\tx86_64-unknown-linux-gnu\nglibc\t2.17\nsysroot\t{}\nstubs\t{}\ngcc-startup\t{}\ncompiler-runtime\t{}\n",
+            sysroot.display(), root.join("stubs").display(), root.join("gcc").display(), root.join("runtime").display()
+        );
+        let provider = Provider::parse(&descriptor).unwrap();
         let result = assess(b"not ELF", Some("2.17".parse().unwrap()), Some(&provider));
         let json = result.json();
-        assert!(json.contains("\"sysroot\":\"/sdk\""));
+        assert!(json.contains(&format!("\"sysroot\":{}", q(&sysroot.to_string_lossy()))));
         assert!(json.contains(&libc_abi_tools::content_sha256(descriptor.as_bytes())));
         assert!(json.contains("\"status\":\"unknown\""));
         assert!(!result.failed());
