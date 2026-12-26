@@ -12,7 +12,7 @@ Historical GitHub Release backfill is complete for the eight tags through 0.3.0;
 ## [Unreleased]
 
 - Report direct glibc symbol/version incompatibilities with the library, bundled
-  ABI-list/provider evidence, unknown object/crate origin and reviewable next
+  ABI-list/provider evidence, managed-build object/crate reference traces and reviewable next
   choices, in text and additive JSON. Inspect and post-build checks now fail on
   proven mandatory pairs absent from the selected baseline even when the version
   node is old enough. Unknown inventories and weak symbols remain separate;

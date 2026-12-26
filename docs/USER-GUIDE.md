@@ -602,12 +602,25 @@ A symbol absent from the baseline also fails even if its version node is old
 enough. A weak symbol's absence is optional; a weak version node does not make
 a strong symbol optional. Existing version-node checks remain separate.
 
-These reports inspect the final ELF, which does not provide a reliable
-originating object or Rust crate. Both are explicitly `unknown`; no name is
-guessed from the importing library. Post-build reports additionally fingerprint
-the selected provider descriptor and identify its sysroot and release.
-`inspect` has no selected provider, so that field is null. ABI-list evidence
-is not proof of which runtime library the loader will select.
+For managed `cargo libc build`, a successful link whose artifact has rejected
+symbol pairs gets a second, diagnostic-only GNU ld.bfd link while rustc's inputs
+still exist. It uses `--trace-symbol` and a disposable output, preserving the
+real artifact and link result. The trace is associated with that artifact's
+SHA-256 for this invocation, then removed after verification. Reports name an
+originating object/archive member when the trace has exactly one referring
+input. Cargo-style `lib<crate>-<16-hex-hash>.rlib(member.o)` and
+`<crate>-<16-hex-hash>.<cgu>.rcgu.o` names additionally supply the crate name;
+this is a filename mapping, not authenticated package identity.
+
+`inspect` has no link step and keeps both origins `unknown`. Fresh Cargo outputs
+that were not relinked, response-file command lines, non-ld.bfd linkers, failed
+diagnostic relinks, whitespace/ambiguous paths, multiple referring objects or
+unrecognized filenames also retain `unknown` for the unavailable evidence.
+The diagnostic relink is best effort and does not replace the real link's result.
+LLD remains unqualified. Post-build reports additionally fingerprint the selected
+provider descriptor and identify its sysroot and release. `inspect` has no
+selected provider, so that field is null. ABI-list evidence is not proof of
+which runtime library the loader will select.
 
 Review the dependency/native object introducing the interface, build it against
 the selected baseline, consider a supported older API or dependency release,
@@ -621,7 +634,8 @@ fields and types. Its `status` is `not_requested`, `pass`, `fail` or `unknown`;
 bundled snapshot source, target, release and `snapshot_tsv_sha256` (SHA-256 of
 `Snapshot::to_tsv(None)` UTF-8 bytes). Each diagnostic has `symbol`, `version`,
 `library`, `required`, `version_need_weak`, `reason`, `abilist`, `object` and
-`crate`. Consumers should tolerate added JSON fields. A newly proven missing
+`crate`. Schema version 1 is retained: origin fields now contain traced values
+when available and otherwise retain `unknown`. Consumers should tolerate added JSON fields. A newly proven missing
 mandatory pair now returns **2** even when `direct_glibc_requirement_check`
 (the pre-existing version-node result) is `pass`. This is a new refusal under
 the release policy and requires a minor version bump in the later release PR.

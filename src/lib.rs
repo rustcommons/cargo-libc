@@ -45,6 +45,7 @@ mod elf;
 #[doc(hidden)]
 pub mod fuzzing;
 mod gcc;
+mod origin;
 mod output;
 mod provider;
 mod report;

@@ -31,6 +31,8 @@ struct Row {
     status: &'static str,
     reason: &'static str,
     abilist: String,
+    object: String,
+    krate: String,
 }
 fn library(owner: &str) -> Option<&'static str> {
     match owner {
@@ -46,13 +48,30 @@ fn library(owner: &str) -> Option<&'static str> {
     }
 }
 impl Diagnostics {
+    pub(crate) fn rejected_symbols(&self) -> Vec<String> {
+        self.rows
+            .iter()
+            .filter(|r| r.status == "missing")
+            .flat_map(|r| [r.symbol.clone(), format!("{}@{}", r.symbol, r.version)])
+            .collect()
+    }
+    pub(crate) fn apply_trace(&mut self, trace: &str) {
+        for row in &mut self.rows {
+            if let Some((object, krate)) =
+                crate::origin::reference(trace, &format!("{}@{}", row.symbol, row.version))
+            {
+                row.object = object;
+                row.krate = krate;
+            }
+        }
+    }
     pub(crate) fn failed(&self) -> bool {
         self.status == "fail"
     }
     pub(crate) fn json(&self) -> String {
         let rows = self.rows.iter().map(|r| format!(
-            "{{\"symbol\":{},\"version\":{},\"library\":{},\"required\":{},\"version_need_weak\":{},\"status\":{},\"reason\":{},\"abilist\":{},\"object\":\"unknown\",\"crate\":\"unknown\"}}",
-            q(&r.symbol), q(&r.version), q(&r.library), r.required, r.version_weak, q(r.status), q(r.reason), q(&r.abilist))).collect::<Vec<_>>().join(",");
+            "{{\"symbol\":{},\"version\":{},\"library\":{},\"required\":{},\"version_need_weak\":{},\"status\":{},\"reason\":{},\"abilist\":{},\"object\":{},\"crate\":{}}}",
+            q(&r.symbol), q(&r.version), q(&r.library), r.required, r.version_weak, q(r.status), q(r.reason), q(&r.abilist), q(&r.object), q(&r.krate))).collect::<Vec<_>>().join(",");
         let alternatives = if self.rows.is_empty() {
             String::new()
         } else {
@@ -64,7 +83,7 @@ impl Diagnostics {
         };
         format!(concat!("{{\"schema_version\":1,\"status\":{},\"baseline\":{},\"scope\":\"direct_recorded_glibc_symbol_version_pairs\",",
             "\"provider_evidence\":{},\"selected_provider\":{},\"enumeration_complete\":{},\"compared_imports\":{},\"excluded_imports\":{},",
-            "\"detail\":{},\"diagnostics\":[{}],\"alternatives\":[{}],\"origin_evidence\":\"final ELF only; no link map or crate provenance\",",
+            "\"detail\":{},\"diagnostics\":[{}],\"alternatives\":[{}],\"origin_evidence\":\"GNU ld reference trace when available; otherwise final ELF only\",",
             "\"transitive_dependencies_checked\":false,\"runtime_tested\":false}}"),
             q(self.status), q(&self.baseline), self.evidence, self.selected_provider, self.enumeration_complete, self.compared, self.excluded, q(&self.detail), rows, alternatives)
     }
@@ -91,7 +110,12 @@ impl Diagnostics {
                 r.required,
                 r.version_weak
             ));
-            lines.push(format!("    ABI list: {}; originating object: unknown; crate: unknown (final ELF has no link-map/crate provenance)", q(&r.abilist)));
+            lines.push(format!(
+                "    ABI list: {}; originating object: {}; crate: {}",
+                q(&r.abilist),
+                r.object,
+                r.krate
+            ));
         }
         if !self.rows.is_empty() {
             lines.extend(ALTERNATIVES.iter().map(|s| format!("  Alternative: {s}")));
@@ -223,6 +247,8 @@ pub(crate) fn assess(
             status,
             reason,
             abilist,
+            object: "unknown".into(),
+            krate: "unknown".into(),
         });
     }
     result.status = if result
