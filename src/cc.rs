@@ -238,8 +238,17 @@ pub fn run(language: Language) -> i32 {
         Language::Cxx => "libc-cxx",
     };
     let result = command(language, env::args_os().skip(1).collect()).and_then(|mut cmd| {
-        cmd.status()
-            .map_err(|e| format!("cannot run {:?}: {e}", cmd.get_program()))
+        cmd.status().map_err(|e| {
+            crate::diagnostic::launch(
+                e,
+                &cmd,
+                if env::var_os(TARGET_MARKER).is_some() {
+                    "Clang driver"
+                } else {
+                    "host compiler"
+                },
+            )
+        })
     });
     match result {
         Ok(status) => status.code().unwrap_or(1),

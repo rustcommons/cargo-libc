@@ -11,6 +11,12 @@ Historical GitHub Release backfill is complete for the eight tags through 0.3.0;
 
 ## [Unreleased]
 
+- Explain missing Rust standard-library targets, Clang/linker paths, host C/C++
+  compilers and providers with next commands. Configured doctor and Cargo commands
+  now check the selected Rust target before compiling; tools are never installed
+  automatically. Provider failures retain producer evidence and GCC/binutils
+  guidance; child compiler exit statuses are preserved.
+
 ### Documentation
 
 - Record the 2026-12-26 approval of E13 then E04, the stop-after-E04 boundary,

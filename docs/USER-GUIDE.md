@@ -26,14 +26,34 @@ your tests under a simulation of the target's kernel.
 - [How the build is controlled](#how-the-build-is-controlled)
 - [Reference](#reference)
 
-### Approved diagnostics work (not yet implemented)
+### Missing targets, tools and providers (Unreleased)
 
-On 2026-12-26 the owner approved E13 (missing-target/tool/provider guidance)
-first, then E04 (symbol provenance and actionable compatibility errors).
-These are planned changes, not current CLI/JSON behavior. No automatic
-installation or code rewriting is authorized. All other new feature scope
-remains pending; work stops after E04. See the
-[decision ledger](FEATURE-REVIEW.md#decision-ledger) for gates and release scope.
+Before configured `doctor` and Cargo build/check/test/run commands, cargo-libc
+probes `RUSTC` (or `rustc` on PATH) for the x86_64 Linux standard library.
+A missing target reports the selected compiler and library directory. For a
+rustup-managed directory it gives the exact `rustup target add --toolchain NAME
+x86_64-unknown-linux-gnu` command. For a custom compiler it asks you to choose
+that compiler's acquisition policy, rather than install into an unrelated
+rustup toolchain. Runner-only `doctor` does not need this target. Cargo compiler
+configuration should agree with RUSTC; the probe does not read Cargo config files.
+
+Missing Clang or linker paths explain their role and give `clang --version` or
+`ld.bfd --version`, followed by the `--cc`/`--ld` path selection. Host C/C++
+wrapper launch failures point to `cc --version`/`c++ --version` and
+`CARGO_LIBC_HOST_CC`/`CARGO_LIBC_HOST_CXX`. Ordinary child compiler failures keep
+their exit status and stderr; cargo-libc does not reinterpret compiler errors.
+
+An unreadable provider descriptor reports its path and the selected glibc
+release, with explicit `provider path` and `provider prepare` commands.
+Automatic-provider failures retain the producer's evidence and give GCC and
+binutils verification commands (including `ar`, `as`, `readelf` and `ld.bfd`).
+Use your chosen distribution/toolchain policy to acquire missing packages.
+Diagnostics never install tools, prepare an alternate mode, or execute the
+suggested commands. Existing explicitly selected provider preparation still runs.
+
+E13 is implemented in Unreleased. E04 symbol provenance remains planned next;
+all other new feature scope remains pending and work stops after E04. See the
+[decision ledger](FEATURE-REVIEW.md#decision-ledger).
 
 ### Duplicate value options (0.6.0)
 

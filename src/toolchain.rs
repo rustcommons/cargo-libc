@@ -44,7 +44,13 @@ pub(crate) struct Diagnostics {
 }
 
 fn canonical(path: &Path, label: &str) -> Result<PathBuf, String> {
-    fs::canonicalize(path).map_err(|e| format!("cannot resolve {label} {}: {e}", path.display()))
+    fs::canonicalize(path).map_err(|e| {
+        format!(
+            "cannot resolve {label} {}: {e}{}",
+            path.display(),
+            crate::diagnostic::missing(&e, label)
+        )
+    })
 }
 
 fn inside_file(path: &Path, root: &Path) -> Result<PathBuf, String> {
@@ -86,7 +92,7 @@ impl Toolchain {
             return Err("provider builds require x86-64 Linux".into());
         }
 
-        let provider = crate::provider::Provider::load(path)?;
+        let provider = crate::provider::Provider::load(path).map_err(|e| format!("{e}\nCheck the descriptor path. To select a prepared provider, run `cargo libc provider path --glibc {ceiling}`. To explicitly prepare one, run `cargo libc provider prepare --glibc {ceiling} --mode source`, then use the returned descriptor with --provider. Preparation needs GCC/binutils; no alternate mode is selected."))?;
         provider.validate_selection(ceiling)?;
         provider.validate_files()?;
         let sysroot = canonical(&provider.sysroot, "provider sysroot")?;
@@ -512,6 +518,7 @@ fn cargo_command(
         }
     }
     crate::capability::report(crate::output::diagnostic)?;
+    crate::diagnostic::rust_target()?;
     let diagnostic = config.diagnose()?;
     config.diagnostics_to(&diagnostic, crate::output::diagnostic)?;
     let driver = sibling("libc-linker")?;
@@ -1114,7 +1121,7 @@ pub fn run_linker(args: impl Iterator<Item = OsString>) -> Result<i32, String> {
     )?;
     let status = cmd
         .status()
-        .map_err(|e| format!("cannot launch Clang driver: {e}"))?;
+        .map_err(|e| crate::diagnostic::launch(e, &cmd, "Clang driver"))?;
     Ok(status.code().unwrap_or(1))
 }
 

@@ -180,7 +180,7 @@ impl RawConfig {
             let release = self.ceiling.to_string();
             let gcc = std::env::var_os("CARGO_LIBC_PROVIDER_GCC").map(PathBuf::from);
             let prepared = libc_abi_tools::provider::cli::ensure(&release, mode, gcc)
-                .map_err(|e| format!("cannot prepare the glibc {release} provider ({mode} mode): {e}. Both source and container preparation require host GCC/binutils/startup files; container preparation additionally needs its selected engine/image. No alternate mode was attempted."))?;
+                .map_err(|e| format!("cannot prepare the glibc {release} provider ({mode} mode): {e}. Both source and container preparation require host GCC/binutils/startup files; container preparation additionally needs its selected engine/image. Next: `gcc --version`, `ar --version`, `as --version`, `readelf --version`, and `ld.bfd --version`; select an installed GCC with CARGO_LIBC_PROVIDER_GCC and put its binutils on PATH. If missing, choose your distribution package policy. No tools are installed automatically. No alternate mode was attempted."))?;
             let descriptor = prepared.entry.descriptor();
             crate::output::diagnostic(format_args!(
                 "glibc {release} provider ({mode} mode, {}): {}",
@@ -729,6 +729,7 @@ fn run_inner(args: impl IntoIterator<Item = OsString>) -> Result<i32, String> {
         ParsedCommand::Doctor { config, simulation } => {
             crate::capability::report(crate::output::line)?;
             if let Some(raw) = config {
+                crate::diagnostic::rust_target()?;
                 let config = raw.resolve()?;
                 config.print_diagnostics(&config.diagnose()?)?;
             } else {
