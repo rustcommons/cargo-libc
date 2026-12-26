@@ -3,22 +3,23 @@
 ## Approved diagnostics work (2026-12-26)
 
 - [x] E13: friendly missing-target/tool/provider diagnostics, exact next commands,
-  no automatic installation, and tests for each diagnostic. Implemented in
-  Unreleased before E04.
+  no automatic installation, and tests for each diagnostic. Shipped in
+  0.8.0 before E04.
 - [x] E04: actionable symbol/version/library/provider evidence in human and JSON
   reports, object/crate provenance where determinable (otherwise unknown),
-  reviewable alternatives and real fixtures. Implemented in Unreleased after E13.
+  reviewable alternatives and real fixtures. Shipped in 0.8.0 after E13.
 
 **Stop after E04.** All other new F/E scope remains pending owner review,
 including F13, E02, E01 and E03. Retain already implemented behavior.
 If E04 needs unpublished libc-abi-tools data/API, stop and report before changing
 the producer; authorization covers cargo-libc only.
 
-The owner authorized release after both changes are merged and qualified; the
-release PR will be requested separately. Apply the versioning policy and update
-the release package audit and candidate-integration pins in that PR.
-See the [decision ledger](FEATURE-REVIEW.md#decision-ledger). E13 is implemented
-with E04 in Unreleased; neither is a released version yet.
+E13 (#57) and E04 (#58) are shipped in 0.8.0; publication is pending the
+owner-requested release PR and pipeline. The owner authorized this cargo-libc
+release on 2026-12-26. The release PR updates the package audit and candidate
+integration pins. No producer release or further F/E work is authorized.
+See the [decision ledger](FEATURE-REVIEW.md#decision-ledger) and
+[0.8.0 notes](releases/v0.8.0.md).
 
 ## Standard release pipeline (pilot)
 

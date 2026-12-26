@@ -55,6 +55,10 @@ release; its historical filename does not identify the 0.4.0 diagnostics release
 
 ## Release records
 
+Prepared release candidate: **0.8.0** (2026-12-26); [notes](releases/v0.8.0.md).
+Owner-authorized release PR only; publication, tag and registry verification
+remain pending.
+
 Latest verified registry/source release: **0.7.1** (2026-11-21).
 See the [release record](RELEASE-0.7.1.md) for exact registry/source/tag/docs.rs
 and clean installed evidence and remaining limits.

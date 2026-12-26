@@ -195,8 +195,8 @@ workflow. A feature review does not authorize a rename or SDK publication.
 | Feature IDs | Proposed disposition | User decision | Notes |
 | --- | --- | --- | --- |
 | F01/F02 | Retain qualified behavior | Authorized by proceed instructions; complete within tested scope | Evidence recorded below and in VALIDATION.md |
-| E13 | Friendly missing-target/tool diagnostics | Approved 2026-12-26 | Implement first in cargo-libc; explain missing Rust std target, required cc/ld/binutils/Clang or provider with exact next commands; test each diagnostic; never install automatically. |
-| E04 | Actionable symbol provenance/errors | Approved 2026-12-26 | Implement after E13 in cargo-libc; human/JSON reports identify symbol/version/library/provider evidence and object/crate when determinable, otherwise unknown; real fixtures; reviewable alternatives without rewriting code. Stop and report before changing the producer if unpublished data/API is needed. |
+| E13 | Friendly missing-target/tool diagnostics | Approved 2026-12-26 | Shipped in 0.8.0 via #57 before E04; explain missing Rust std target, required cc/ld/binutils/Clang or provider with exact next commands; test each diagnostic; never install automatically. |
+| E04 | Actionable symbol provenance/errors | Approved 2026-12-26 | Shipped in 0.8.0 via #58 after E13; human/JSON reports identify symbol/version/library/provider evidence and object/crate when determinable, otherwise unknown; real fixtures; reviewable alternatives without rewriting code. Stop and report before changing the producer if unpublished data/API is needed. |
 | F03-F36 and E01-E03/E05-E12/E14-E16 | As stated per row | Pending individual implementation/review | Existing implemented scope is retained; no new work on any other item, including F13, E02, E01 or E03. |
 | Product mission / `cargo-libc` name | Retain for libc compatibility and optional coordination | Pending review of expanded scope | Revisit if broader toolchain/platform management becomes primary |
 
@@ -204,9 +204,10 @@ Owner instruction, 2026-12-26: **E13 first, then E04; stop after E04.**
 Approval is limited to these two cargo-libc changes, not producer changes.
 The owner authorized a cargo-libc release once both changes are merged and
 qualified. Each change goes through a separate PR; no agent merge is authorized.
-The release PR will be requested separately, with the version chosen under
-[RELEASING.md](RELEASING.md), the package audit and candidate-integration pins
-updated. This records authorization, not implementation or qualification.
+The owner requested the 0.8.0 release PR on 2026-12-26 after both merged and
+passed CI. Publication is pending; no tag, publish or merge action is part of
+this PR. The package audit and candidate-integration pins are updated here.
+All other new F/E scope remains pending. See [RELEASING.md](RELEASING.md).
 
 See [ROADMAP.md](ROADMAP.md) for open work and [VALIDATION.md](../VALIDATION.md) for what was tested.
 

@@ -11,6 +11,10 @@ Historical GitHub Release backfill is complete for the eight tags through 0.3.0;
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-26
+
+Release candidate; publication is pending the reviewed release PR and pipeline.
+
 - Report direct glibc symbol/version incompatibilities with the library, bundled
   ABI-list/provider evidence, managed-build object/crate reference traces and reviewable next
   choices, in text and additive JSON. Inspect and post-build checks now fail on
@@ -27,7 +31,7 @@ Historical GitHub Release backfill is complete for the eight tags through 0.3.0;
 ### Documentation
 
 - Record the 2026-12-26 approval of E13 then E04, the stop-after-E04 boundary,
-  and conditional cargo-libc release authorization. Implementation remains planned.
+  and conditional cargo-libc release authorization. Both changes are included in 0.8.0.
 
 - Add a dated December 2026 glibc advisory assessment: five runtime-only
   verdicts, distribution update guidance without a program rebuild, and a
