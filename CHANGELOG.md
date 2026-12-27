@@ -11,6 +11,10 @@ Historical GitHub Release backfill is complete for the eight tags through 0.3.0;
 
 ## [Unreleased]
 
+- Retry visibility of newly created GitHub draft releases for up to 60 seconds;
+  distinguish missing drafts from found non-draft releases, preserving all
+  metadata, asset and immutable published-release checks.
+
 ## [0.8.0] - 2026-12-26
 
 Release candidate; publication is pending the reviewed release PR and pipeline.

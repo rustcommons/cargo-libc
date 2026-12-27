@@ -25,7 +25,7 @@ class ReleaseTests(unittest.TestCase):
                 (dist / name).write_text(name)
             notes = dist / 'notes.md'
             notes.write_text('# Release\n\nNotes.\n')
-            state = {'record': None, 'assets': [], 'calls': [], 'bytes': {}}
+            state = {'record': None, 'assets': [], 'calls': [], 'bytes': {}, 'lag': 2}
             def gh(*args):
                 state['calls'].append(args)
                 if args[0] == 'api':
@@ -33,6 +33,9 @@ class ReleaseTests(unittest.TestCase):
                         return state['bytes'][int(args[-1].rsplit('/', 1)[1])]
                     if '/assets?' in args[-1]:
                         return json.dumps([state['assets']]).encode()
+                    if state['record'] and state['lag']:
+                        state['lag'] -= 1
+                        return b'[]'
                     return json.dumps([[state['record']] if state['record'] else []]).encode()
                 command = args[1]
                 if command == 'create':
@@ -52,8 +55,9 @@ class ReleaseTests(unittest.TestCase):
                     self.assertEqual(len(state['assets']), 5)
                     state['record']['draft'] = False
                 return b''
-            with patch.object(module, 'gh', side_effect=gh), patch.object(module, 'verify_signature') as verify:
+            with patch.object(module, 'gh', side_effect=gh), patch.object(module, 'verify_signature') as verify, patch.object(module.time, 'sleep') as sleep:
                 module.publish('owner/repo', '1.0.0', dist, notes)
+                self.assertEqual(sleep.call_count, 2)
                 self.assertIn('SHA256SUMS.asc', {a['name'] for a in state['assets']})
                 # Published rerun performs only reads.
                 state['calls'].clear()
@@ -91,6 +95,28 @@ class ReleaseTests(unittest.TestCase):
                 (dist / 'SHA256SUMS.asc').unlink()
                 with self.assertRaises(ValueError):
                     module.publish('owner/repo', '1.0.0', dist, notes)
+
+
+class DraftVisibilityTests(unittest.TestCase):
+    def test_mocked_read_after_write_lag(self):
+        draft = {'draft': True}
+        with patch.object(module, 'release', side_effect=[None, None, draft]) as read, patch.object(module.time, 'sleep') as sleep:
+            self.assertIs(module.created_draft('owner/repo', 'v1.0.0'), draft)
+            self.assertEqual(read.call_count, 3)
+            self.assertEqual([c.args[0] for c in sleep.call_args_list], [1, 2])
+
+    def test_missing_draft_has_bounded_distinct_error(self):
+        with patch.object(module, 'release', return_value=None) as read, patch.object(module.time, 'sleep') as sleep:
+            with self.assertRaisesRegex(ValueError, 'not found after create'):
+                module.created_draft('owner/repo', 'v1.0.0')
+            self.assertEqual(read.call_count, 7)
+            self.assertEqual(sum(c.args[0] for c in sleep.call_args_list), 60)
+
+    def test_found_published_release_fails_immediately(self):
+        with patch.object(module, 'release', return_value={'draft': False}), patch.object(module.time, 'sleep') as sleep:
+            with self.assertRaisesRegex(ValueError, 'not a draft'):
+                module.created_draft('owner/repo', 'v1.0.0')
+            sleep.assert_not_called()
 
 
 if __name__ == '__main__':

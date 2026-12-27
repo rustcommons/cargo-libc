@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import time
 
 
 def gh(*args):
@@ -58,6 +59,20 @@ def check_assets(repo, record, files, complete):
     return set(names)
 
 
+def created_draft(repo, tag):
+    # GitHub's releases list may lag a successful draft creation. Retry only
+    # absence; API errors, ambiguity and an observed published state fail closed.
+    for delay in (0, 1, 2, 4, 8, 15, 30):
+        if delay:
+            time.sleep(delay)
+        record = release(repo, tag)
+        if record is not None:
+            if not record['draft']:
+                raise ValueError('new release is not a draft')
+            return record
+    raise ValueError('release not found after create (60-second visibility window)')
+
+
 def publish(repo, version, dist, notes):
     tag = f'v{version}'
     body = notes.read_text()
@@ -74,9 +89,7 @@ def publish(repo, version, dist, notes):
     if record is None:
         gh('release', 'create', tag, '--repo', repo, '--verify-tag', '--draft',
            '--title', title, '--notes-file', str(notes))
-        record = release(repo, tag)
-        if record is None or not record['draft']:
-            raise ValueError('new release is not a draft')
+        record = created_draft(repo, tag)
     check_metadata(record, tag, title, body)
     existing = check_assets(repo, record, files, complete=not record['draft'])
     if not record['draft']:
