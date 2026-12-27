@@ -1,0 +1,8 @@
+[package]
+name = "f13-macros"
+version = "0.0.0"
+edition = "2021"
+[lib]
+proc-macro = true
+[lints.rust]
+unexpected_cfgs = { level = "deny", check-cfg = ['cfg(f13_user)'] }

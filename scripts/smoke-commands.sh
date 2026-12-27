@@ -20,6 +20,7 @@ export PATH="$test_dir/tools/debug:$PATH"
 host_glibc=$(getconf GNU_LIBC_VERSION)
 host_glibc=${host_glibc#glibc }
 triple=x86_64-unknown-linux-gnu
+python3 "$repo_dir/scripts/check-rust-flags.py" "$test_dir/tools/debug" "$test_cc" "$1"
 
 # Plain Cargo with EXTRA_ARGS builds examples/too-new, which calls memfd_create
 # (GLIBC_2.27): the link must fail for older targets and succeed from 2.27 on.
@@ -51,7 +52,7 @@ for release in "$@"; do
     > "$out-refused.log" 2>&1; then
     echo 'rustc accepted a linker override' >&2; exit 1
   fi
-  grep -F 'conflicts with the managed target configuration' "$out-refused.log"
+  grep -F 'conflicts with cargo-libc' "$out-refused.log"
 
   # doc: rustdoc sees the target selection.
   cargo libc doc "${common[@]}" -- --manifest-path "$hello" --target-dir "$out/doc" \

@@ -2,10 +2,11 @@
 
 ## Approved F13 work (2026-12-27)
 
-- [ ] F13 only: document Cargo config/environment/flag precedence, merge permitted
+- [x] F13 only: document Cargo config/environment/flag precedence, merge permitted
   user flags in order, and reject conflicting managed linker/sysroot/target
   settings with actionable diagnostics. Cover every Cargo rustflags source,
   generated plain-Cargo config and host/target separation with real fixtures.
+  Implemented in Unreleased; see [precedence](USER-GUIDE.md#flag-precedence-unreleased).
 - [ ] After the decision and implementation PRs merge, prepare the separately
   requested 0.9.0 release PR. The changed flag interface and newly accepted builds
   require a minor under RELEASING.md. Update the package source audit as needed.

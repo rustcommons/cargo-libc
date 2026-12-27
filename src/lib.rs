@@ -16,12 +16,13 @@
 //!
 //! # The library
 //!
-//! This library is the implementation of cargo-libc's five executables, and is not
+//! This library is the implementation of cargo-libc's six executables, and is not
 //! meant to be used directly. Its public items are their entry points:
 //!
 //! | Executable | Entry point | Role |
 //! | --- | --- | --- |
 //! | `cargo-libc` | [`cli::run`] | The `cargo libc` command |
+//! | `libc-rustc` | [`flags::rustc`] | Internal flag probe and saved-config compiler guard |
 //! | `libc-linker` | [`toolchain::run_linker`] | The linker Cargo calls for target units |
 //! | `libc-runner` | [`simulate::run_program`] | Cargo's target runner for `test` and `run` |
 //! | `libc-cc` | [`cc::run`] with [`cc::Language::C`] | The C compiler for the `cc` crate and CMake |
@@ -41,6 +42,8 @@ mod clock;
 mod clock_named;
 mod diagnostic;
 mod elf;
+/// Internal compiler probe and saved-configuration guard.
+pub mod flags;
 #[cfg(all(fuzzing, unix))]
 #[doc(hidden)]
 pub mod fuzzing;

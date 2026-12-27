@@ -13,6 +13,11 @@ export CARGO_LIBC_PROVIDER_DIR="$test_dir/providers"
 for name in cargo-libc libc-linker libc-runner libc-cc libc-cxx; do
   test -x "$install_root/bin/$name"
 done
+# Historical published 0.8.0 and earlier have five helpers. New candidates also
+# exercise the saved-config guard; the strict package audit checks its presence.
+if [ -x "$install_root/bin/libc-rustc" ]; then
+  python3 "$repo_dir/scripts/check-rust-flags.py" "$install_root/bin" "$test_cc"
+fi
 test "$(cargo libc --version)" = "cargo-libc $expected"
 cargo libc --help > "$test_dir/help"
 grep -F 'libraries (cdylib)' "$test_dir/help"

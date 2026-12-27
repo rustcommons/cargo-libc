@@ -85,6 +85,12 @@ and an explicit coverage gap, not unavailable old-system infrastructure.
 
 ## Release documentation
 
+- Owner authorization, 2026-12-27: implement F13 only after its decision record,
+  then stop after its release. Prepare 0.9.0 as a separate release PR only when
+  requested after the implementation merges. Other pending features and
+  retain/mission/name decisions are unchanged. No merge/tag/publication action
+  is authorized by this implementation task.
+
 - 0.8.0 publication completed 2026-12-27 via Trusted Publishing run 51990668199
   attempt 2 at a1c51f457a613187c2307fe91eca7fcfffa5c038. Attempt 1 created a
   correct draft but failed on releases-list visibility lag. Keep the incident

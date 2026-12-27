@@ -1,6 +1,6 @@
 # cargo-libc user guide
 
-Maintained guide for cargo-libc 0.8.0, published 2026-12-27. See the [requirements index](REQUIREMENTS.md)
+Maintained guide for cargo-libc, including Unreleased F13 changes. The latest published release is 0.8.0 (2026-12-27). See the [requirements index](REQUIREMENTS.md)
 and [release notes](releases/v0.8.0.md) for scope and verification limits.
 
 cargo-libc builds Rust programs on a current x86_64 Linux machine for older glibc
@@ -18,6 +18,7 @@ your tests under a simulation of the target's kernel.
 - [Commands](#commands)
 - [C dependencies](#c-dependencies)
 - [Testing tiers](#testing-tiers)
+- [Flag precedence](#flag-precedence-unreleased)
 - [Plain Cargo and CI](#plain-cargo-and-ci)
 - [Python extensions (maturin)](#python-extensions-maturin)
 - [Troubleshooting](#troubleshooting)
@@ -51,8 +52,8 @@ Use your chosen distribution/toolchain policy to acquire missing packages.
 Diagnostics never install tools, prepare an alternate mode, or execute the
 suggested commands. Existing explicitly selected provider preparation still runs.
 
-E13 and E04 are shipped in 0.8.0. All other new feature scope remains
-pending and work stops after E04. See the
+E13 and E04 shipped in 0.8.0. F13 is implemented in Unreleased; its release
+is the only subsequently approved scope. Work stops after that release. See the
 [decision ledger](FEATURE-REVIEW.md#decision-ledger).
 
 ### Duplicate value options (0.6.0)
@@ -102,8 +103,8 @@ cargo libc --help
 ```
 
 This installs `cargo-libc` and its helpers `libc-linker`, `libc-runner`, `libc-cc`
-and `libc-cxx`. Keep them together in one directory, because cargo-libc finds its
-helpers next to itself.
+and `libc-cxx` (published 0.8.0); Unreleased also installs `libc-rustc`. Keep
+them together in one directory, because cargo-libc finds its helpers next to itself.
 
 Release 0.5.0 adds an explicit two-file
 [`inspect --target-libgcc` comparison](TARGET-LIBGCC.md), including exact
@@ -779,8 +780,12 @@ Things to keep in mind:
 
 - **Always pass `--target x86_64-unknown-linux-gnu`.** Without it, build scripts
   and procedural macros would get the target settings too.
-- **`RUSTFLAGS` and `CARGO_ENCODED_RUSTFLAGS` replace these flags.** Cargo does
-  not merge them.
+- **Saved settings refuse missing or conflicting managed flags.** `libc-rustc`
+  guards compiler calls; `RUSTFLAGS`/`CARGO_ENCODED_RUSTFLAGS` replacement fails
+  with guidance to unset the override or use `cargo libc build` for merging.
+  Add permitted flags to the target table instead. Generated settings reserve
+  both compiler-wrapper settings; do not replace or disable those guards.
+  Regenerate old saved settings to get this protection.
 - **Plain Cargo does not run cargo-libc's post-build inspection.** The provider
   still constrains linking, but inspect each output separately. Add `--kernel` or
   `--distro` to `inspect` for a tier 1 scan.
@@ -910,7 +915,8 @@ the [release policy](RELEASING.md#validation-and-deferred-qualification).
 
 | Message | Cause and fix |
 | --- | --- |
-| `RUSTFLAGS is already set` (or `RUSTDOCFLAGS`, `CARGO_ENCODED_*`) | cargo-libc manages these flags. Unset the variable for this command. |
+| `Rust flag ... conflicts with cargo-libc` | Remove the named override; choose the target/provider and `--cc`/`--ld` through cargo-libc options. See [flag precedence](#flag-precedence-unreleased). |
+| `RUSTDOCFLAGS is already set` (or `CARGO_ENCODED_RUSTDOCFLAGS`) | Unset the rustdoc override for managed `test`/`doc`. |
 | `CC_x86_64-unknown-linux-gnu is already set` | Unset it. Your `CC`/`HOST_CC` stays in use for host code. |
 | `undefined reference to 'memfd_create'` (or another function) | The function is newer than your target. Raise the target, or avoid the function, for example by calling it through `libc::syscall`. |
 | `GCC N built objects that differ from the qualified container build ... use --mode container` | Your GCC builds a startup object differently from the qualified build; the details file it names lists the differences. In cargo-libc, use `--provider-mode container`, or set `CARGO_LIBC_PROVIDER_GCC` to a GCC from 11 to 16. |
@@ -997,13 +1003,84 @@ The target flags also do four things:
 That cfg is not an integrity check, so **changing a provider or sysroot in place
 needs a clean build or a new `--target-dir`.**
 
-cargo-libc refuses to run with these variables already set: `RUSTFLAGS`,
-`CARGO_ENCODED_RUSTFLAGS`, `RUSTDOCFLAGS`/`CARGO_ENCODED_RUSTDOCFLAGS` for
-`test`/`doc`, and the target's `CC`/`CXX`.
+cargo-libc merges resolved user Rust flags as described below. It still refuses
+nonempty `RUSTDOCFLAGS`/`CARGO_ENCODED_RUSTDOCFLAGS` for `test`/`doc`, and the
+target's `CC`/`CXX`. Managed `test`/`doc` supply the merged target Rust flags to
+rustdoc as well; independent rustdoc-flag merging is outside F13.
 It also refuses Cargo arguments that change the target, configuration or message
 format. Ambient C include and library search variables are removed from Clang's
 environment. That is hygiene, not a sandbox: build scripts and explicit link
 arguments can still add files.
+
+## Flag precedence (Unreleased)
+
+Managed `build`, `check`, `clippy`, `doc`, `rustc`, `install`, `test` and `run`
+ask Cargo to resolve the user's target flags, validate them, and append the
+managed flags. User order is preserved. The complete list is passed through
+`CARGO_ENCODED_RUSTFLAGS`, so Cargo fingerprints both user flags and the provider
+identity. Nothing is installed automatically.
+
+Cargo selects the first applicable source in this table; lower rows are not
+additional flag lists. This follows the [Cargo configuration reference](https://doc.rust-lang.org/cargo/reference/config.html#buildrustflags).
+
+| Priority | Source | Resolution |
+| --- | --- | --- |
+| 1 | `CARGO_ENCODED_RUSTFLAGS` | Unit-separator-delimited arguments; even an empty value wins. Spaces inside an argument are preserved. |
+| 2 | `RUSTFLAGS` | Whitespace-separated arguments; shell quoting inside the value does not group arguments. |
+| 3 | Matching `target.<triple>.rustflags` and `target.'cfg(...)'.rustflags` | Cargo combines tuple and matching cfg flags. `CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS` participates in the tuple entry. |
+| 4 | `build.rustflags` | Fallback when there are no matching target flags; `CARGO_BUILD_RUSTFLAGS` participates here. |
+
+Except for `install`, Cargo reads `.cargo/config.toml` in the invocation directory and its ancestors,
+then `CARGO_HOME` (normally `~/.cargo`). Closer settings take precedence. Arrays
+concatenate with closer items later; array-valued config environment entries
+append after file entries rather than discarding them. Rustflag config
+environment values also append to file strings. Between files, closer strings
+replace lower-priority strings; mixing strings with arrays can be a Cargo
+configuration error. Legacy `.cargo/config` wins over `config.toml` when both exist. Invoking
+Cargo at a workspace root does not read member-directory configs. Cargo itself
+performs TOML, cfg matching and merging; cargo-libc does not maintain a partial
+TOML parser. `[env] RUSTFLAGS` is a child-process environment setting, not another
+Cargo flag-resolution source.
+
+[Install discovery](https://doc.rust-lang.org/cargo/commands/cargo-install.html#configuration-discovery)
+starts at the source directory for `--path`, and at `CARGO_HOME` alone for registry
+or Git installs. The resolver follows that distinction; registry/Git probes refuse
+if an ancestor `.cargo` config above their temporary directory would contaminate
+home-only discovery, with guidance to select a local `--path` source instead.
+
+The resolver uses an empty, dependency-free temporary crate from the same working
+directory, offline, with the selected Cargo/compiler configuration. It queries
+compiler target information but intercepts compilation of that probe. It verifies
+the query layout before extracting flags; an unfamiliar Cargo layout fails with
+a diagnostic instead of guessing. Configured compiler wrappers remain active in
+the real build; they are trusted tools and must not secretly replace the checked
+flags. The probes temporarily bypass those wrappers and do not run project build
+scripts. Non-UTF-8 flag arguments and reserved separators are refused.
+
+Permitted examples include `--cfg app_feature`, `-C opt-level=2`, lint controls,
+`-L native=...` and `-C link-arg=-Wl,--as-needed`. The fixed CPU remains `x86-64`;
+feature reductions outside its mandatory SSE/SSE2/FXSR features and `-crt-static`
+are allowed. Enabling features outside that baseline, changing the compiler
+sysroot/target/linker (including target linker config/environment), static glibc, replacing startup/default inputs or the
+loader, opaque link response files/scripts, and overriding the private profile cfg are refused. Explicit PIE or
+non-static relocation settings are also refused for non-PIE providers; full
+sysroots retain their existing relocation behavior. The diagnostic names the
+flag and explains which cargo-libc option to use instead. Flags passed after
+`cargo libc rustc ... -- ... --` or `clippy` use the same conflict checks.
+
+An explicit `--target` keeps both user and managed flags off host build scripts
+and proc macros, even on a same-triple host. Build-script *environment* cfgs still
+describe the target, as Cargo normally does. This preserves F12.
+
+Generated plain-Cargo settings use Cargo's target-flag merging, plus `libc-rustc`
+compiler guards. A higher-priority global override that loses the managed list,
+or an additive conflicting target flag, fails before target compilation. Both
+compiler-wrapper settings are reserved by saved configuration; the workspace
+wrapper identity also separates previously cached unmanaged workspace artifacts.
+Do not combine saved settings with a replacement wrapper. Plain Cargo has no
+post-build verification: continue to inspect its output separately. Managed
+commands accept user flags from the table; do not mix their configuration with
+an already generated managed target table.
 
 ## Reference
 

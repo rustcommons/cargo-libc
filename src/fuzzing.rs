@@ -77,3 +77,14 @@ pub fn linker_syntax(data: &[u8]) {
     }
     let _ = black_box((first, all, crate::clock_named::script_tokens(data)));
 }
+
+/// Cargo probe records and managed Rust flag conflicts; no command is executed.
+pub fn rust_flags(data: &[u8]) {
+    if let Ok(text) = std::str::from_utf8(data) {
+        let flags = crate::flags::decode(text);
+        let _ = black_box(crate::flags::validate(&flags, true));
+        let _ = black_box(crate::flags::validate(&flags, false));
+        let mid = flags.len() / 2;
+        let _ = black_box(crate::flags::extract(&flags[..mid], &flags[mid..]));
+    }
+}

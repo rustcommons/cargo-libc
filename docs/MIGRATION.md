@@ -25,8 +25,8 @@ valid. The `glibc-hello` example keeps its name because it tests the glibc backe
 
 There is no compatibility alias for `cargo glibc`. Install from this repository
 with `cargo install --path . --locked --offline`, then use `cargo libc --help`.
-Keep all five current executables (`cargo-libc`, `libc-linker`, `libc-runner`,
-`libc-cc`, `libc-cxx`) together in the installation directory. Source installation
+Keep all six current executables (`cargo-libc`, `libc-linker`, `libc-runner`,
+`libc-cc`, `libc-cxx`, `libc-rustc`) together in the installation directory. Source installation
 with `--offline` requires the locked dependencies to have been fetched first;
 normal registry installation is in the [user guide](USER-GUIDE.md#install). Removing the old source folder does not
 uninstall any old binaries already present in a user's Cargo bin directory.

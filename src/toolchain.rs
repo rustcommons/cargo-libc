@@ -318,6 +318,7 @@ impl Toolchain {
         Ok(())
     }
 
+    #[cfg(test)]
     pub(crate) fn rustflags(&self, driver: &Path) -> Result<OsString, String> {
         Ok(self.rustflag_list(driver)?.join("\u{1f}").into())
     }
@@ -452,19 +453,15 @@ pub(crate) fn validate_cargo_args(subcommand: &str, args: &[OsString]) -> Result
 /// Arguments after `cargo clippy --` or `cargo rustc --` reach rustc directly:
 /// they must not replace the target, linker or relocation model.
 fn validate_tool_args(args: &[OsString]) -> Result<(), String> {
-    for arg in args {
-        let text = arg.to_string_lossy();
-        if text.starts_with("--target")
-            || text.contains("linker")
-            || text.contains("relocation-model")
-            || text.contains("link-arg")
-        {
-            return Err(format!(
-                "compiler argument {text:?} conflicts with the managed target configuration"
-            ));
-        }
-    }
-    Ok(())
+    let flags = args
+        .iter()
+        .map(|s| {
+            s.to_str()
+                .map(str::to_owned)
+                .ok_or("compiler flags must be UTF-8")
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    crate::flags::validate(&flags, false)
 }
 
 pub(crate) fn sibling(name: &str) -> Result<PathBuf, String> {
@@ -505,10 +502,19 @@ fn cargo_command(
     cargo_args: &[OsString],
 ) -> Result<(Command, PathBuf), String> {
     validate_cargo_args(subcommand, cargo_args)?;
+    if has_tool_arguments(subcommand) {
+        if let Some(i) = cargo_args.iter().position(|a| a == "--") {
+            let flags = cargo_args[i + 1..]
+                .iter()
+                .map(|a| a.to_string_lossy().into_owned())
+                .collect::<Vec<_>>();
+            crate::flags::validate(&flags, config.provider.is_some())?;
+        }
+    }
     // `test` compiles doctests and `doc` documents with rustdoc, which needs the
     // same flags (the cfg, and the linker for doctests).
     let doctests = matches!(subcommand, "test" | "doc");
-    let mut managed = vec!["RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS"];
+    let mut managed = Vec::new();
     if doctests {
         managed.extend(["RUSTDOCFLAGS", "CARGO_ENCODED_RUSTDOCFLAGS"]);
     }
@@ -524,7 +530,7 @@ fn cargo_command(
     let driver = sibling("libc-linker")?;
     let (cc, cxx) = crate::cc::wrappers()?;
     let cargo = env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
-    let mut cmd = Command::new(cargo);
+    let mut cmd = Command::new(&cargo);
     cmd.arg(subcommand).arg("--target").arg(TARGET);
     config.set_environment(&mut cmd);
     // C dependencies (the `cc` crate, CMake through it) compile for the target
@@ -532,7 +538,11 @@ fn cargo_command(
     crate::cc::set_environment(&mut cmd, &cc, &cxx)?;
     // Target linker config also affects host build units on same-triple builds.
     // Explicit --target plus encoded rustflags keeps this linker target-only.
-    let flags = config.rustflags(&driver)?;
+    let mut user =
+        crate::flags::resolve_for(&cargo, &sibling("libc-rustc")?, subcommand, cargo_args)?;
+    crate::flags::validate(&user, config.provider.is_some())?;
+    user.extend(config.rustflag_list(&driver)?);
+    let flags = user.join("\u{1f}");
     crate::output::diagnostic(format_args!(
         "Target C compiler (cc crate, CMake): {} (C only; host units keep the host compiler)",
         cc.display()
@@ -792,6 +802,16 @@ pub(crate) fn plain_cargo(
     let flags = config.rustflag_list(&driver)?;
     let runner = text_path(&runner)?.to_string();
     let mut variables: Vec<(String, String)> = Vec::new();
+    let (guard_key, guard_value) = crate::flags::guard_variable(&flags)?;
+    variables.push((guard_key.into(), guard_value));
+    variables.push((
+        "RUSTC_WRAPPER".into(),
+        text_path(&sibling("libc-rustc")?)?.into(),
+    ));
+    variables.push((
+        "RUSTC_WORKSPACE_WRAPPER".into(),
+        text_path(&sibling("libc-rustc")?)?.into(),
+    ));
     let utf8 = |key: &str, value: OsString| {
         value
             .into_string()
@@ -813,8 +833,8 @@ pub(crate) fn plain_cargo(
     let mut out = format!(
         "# cargo-libc {}: glibc {} for {TARGET}, generated for this machine.\n\
          # Use with: cargo build --target {TARGET} (always pass --target, so build\n\
-         # scripts and proc macros stay native). RUSTFLAGS or CARGO_ENCODED_RUSTFLAGS in\n\
-         # the environment replace these flags. Nothing checks the output: run\n\
+         # scripts and proc macros stay native). A compiler guard refuses overrides\n\
+         # that remove managed flags. Nothing checks the output: run\n\
          # cargo libc inspect FILE --max-glibc {}. Regenerate after updating\n\
          # cargo-libc or the provider.\n",
         env!("CARGO_PKG_VERSION"),
@@ -853,13 +873,28 @@ pub(crate) fn plain_cargo(
                     .join(", ")
             };
             out.push_str(&format!(
-                "\n[target.{TARGET}]\nrustflags = [{}]\nrunner = [{}]\n\n[build]\nrustdocflags = [{}]\n\n[env]\n",
+                "\n[target.{TARGET}]\nrustflags = [{}]\nrunner = [{}]\n\n[build]\nrustc-wrapper = {}\nrustc-workspace-wrapper = {}\nrustdocflags = [{}]\n\n[env]\n",
                 list(&flags),
                 toml_string(&runner),
+                toml_string(text_path(&sibling("libc-rustc")?)?),
+                toml_string(text_path(&sibling("libc-rustc")?)?),
                 list(&flags)
             ));
             for (key, value) in variables {
-                out.push_str(&format!("{key} = {}\n", toml_string(&value)));
+                if matches!(key.as_str(), "RUSTC_WRAPPER" | "RUSTC_WORKSPACE_WRAPPER") {
+                    continue;
+                }
+                out.push_str(&format!(
+                    "{key} = {}\n",
+                    if matches!(
+                        key.as_str(),
+                        "RUSTC_WRAPPER" | "RUSTC_WORKSPACE_WRAPPER" | "CARGO_LIBC_REQUIRED_FLAGS"
+                    ) {
+                        format!("{{ value = {}, force = true }}", toml_string(&value))
+                    } else {
+                        toml_string(&value)
+                    }
+                ));
             }
         }
     }
