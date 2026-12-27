@@ -11,6 +11,12 @@ Historical GitHub Release backfill is complete for the eight tags through 0.3.0;
 
 ## [Unreleased]
 
+### Documentation
+
+- Record F13-only approval on 2026-12-27, its acceptance gate and subsequent
+  release authorization; implementation remains planned and work stops after
+  that release. Other feature decisions remain unchanged.
+
 - Retry visibility of newly created GitHub draft releases for up to 60 seconds;
   distinguish missing drafts from found non-draft releases, preserving all
   metadata, asset and immutable published-release checks.
