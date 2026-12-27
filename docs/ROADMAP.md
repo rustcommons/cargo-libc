@@ -1,5 +1,21 @@
 # Roadmap
 
+## Approved F13 work (2026-12-27)
+
+- [ ] F13 only: document Cargo config/environment/flag precedence, merge permitted
+  user flags in order, and reject conflicting managed linker/sysroot/target
+  settings with actionable diagnostics. Cover every Cargo rustflags source,
+  generated plain-Cargo config and host/target separation with real fixtures.
+- [ ] After the decision and implementation PRs merge, prepare the separately
+  requested 0.9.0 release PR. The changed flag interface and newly accepted builds
+  require a minor under RELEASING.md. Update the package source audit as needed.
+
+**Stop after the F13 release.** E02, E01, E03, F25/E05, E06, E15, E16 and
+batches 2–4 remain pending. Retain items and mission/name statuses are unchanged.
+No new dependencies or producer scope. See the
+[decision ledger](FEATURE-REVIEW.md#decision-ledger).
+
+
 ## Approved diagnostics work (2026-12-26)
 
 - [x] E13: friendly missing-target/tool/provider diagnostics, exact next commands,
@@ -9,7 +25,8 @@
   reports, object/crate provenance where determinable (otherwise unknown),
   reviewable alternatives and real fixtures. Shipped in 0.8.0 after E13.
 
-**Stop after E04.** All other new F/E scope remains pending owner review,
+Historical 2026-12-26 boundary: **Stop after E04.** Superseded only for F13
+and its release by the 2026-12-27 decision above. Other scope remains pending,
 including F13, E02, E01 and E03. Retain already implemented behavior.
 If E04 needs unpublished libc-abi-tools data/API, stop and report before changing
 the producer; authorization covers cargo-libc only.
