@@ -55,13 +55,9 @@ release; its historical filename does not identify the 0.4.0 diagnostics release
 
 ## Release records
 
-Prepared release candidate: **0.8.0** (2026-12-26); [notes](releases/v0.8.0.md).
-Owner-authorized release PR only; publication, tag and registry verification
-remain pending.
-
-Latest verified registry/source release: **0.7.1** (2026-11-21).
-See the [release record](RELEASE-0.7.1.md) for exact registry/source/tag/docs.rs
-and clean installed evidence and remaining limits.
+Latest verified registry/source release: **0.8.0** (2026-12-27).
+See the [publication record](RELEASE-0.8.0.md) for registry, tag, docs.rs,
+clean-install checks and the recovered GitHub draft-visibility incident.
 Historical GitHub Release backfill is complete for the eight versions through
 0.3.0; see the [backfill completion evidence](releases/HISTORY.md#completed-backfill).
 The 0.4.0 live Release/body verification is tracked in its release record. Packaged
