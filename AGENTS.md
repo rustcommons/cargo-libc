@@ -85,6 +85,13 @@ and an explicit coverage gap, not unavailable old-system infrastructure.
 
 ## Release documentation
 
+- 0.8.0 publication completed 2026-12-27 via Trusted Publishing run 51990668199
+  attempt 2 at a1c51f457a613187c2307fe91eca7fcfffa5c038. Attempt 1 created a
+  correct draft but failed on releases-list visibility lag. Keep the incident
+  and read-only verification in docs/RELEASE-0.8.0.md. Follow-up scope authorizes
+  publication-record and bounded draft-lookup retry PRs only; no tag, publishing
+  or merge action, and no glibc-provider changes.
+
 - Owner authorization, 2026-12-26: E13 (#57) then E04 (#58) are merged and CI
   qualified. Prepare cargo-libc 0.8.0 as a release PR only, including the exact
   package audit and candidate-integration pins. No tag, publication or merge is

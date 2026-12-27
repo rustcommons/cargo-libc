@@ -11,9 +11,13 @@ Historical GitHub Release backfill is complete for the eight tags through 0.3.0;
 
 ## [Unreleased]
 
+### Documentation
+
+- Record verified 0.8.0 publication and recovery from GitHub draft-list visibility lag.
+
 ## [0.8.0] - 2026-12-26
 
-Release candidate; publication is pending the reviewed release PR and pipeline.
+Prepared 2026-12-26; published 2026-12-27. See [publication evidence](docs/RELEASE-0.8.0.md).
 
 - Report direct glibc symbol/version incompatibilities with the library, bundled
   ABI-list/provider evidence, managed-build object/crate reference traces and reviewable next
