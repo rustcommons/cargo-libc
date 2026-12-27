@@ -68,3 +68,10 @@ path = "fuzz_targets/linker_syntax.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "rust_flags"
+path = "fuzz_targets/rust_flags.rs"
+test = false
+doc = false
+bench = false

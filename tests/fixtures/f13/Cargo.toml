@@ -1,0 +1,11 @@
+[package]
+name = "f13-fixture"
+version = "0.0.0"
+edition = "2021"
+[workspace]
+exclude = ["external"]
+[dependencies]
+f13-external = { path = "external" }
+f13-macros = { path = "macros" }
+[lints.rust]
+unexpected_cfgs = { level = "deny", check-cfg = ['cfg(f13_user)', 'cfg(f13_second)'] }

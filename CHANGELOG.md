@@ -11,10 +11,31 @@ Historical GitHub Release backfill is complete for the eight tags through 0.3.0;
 
 ## [Unreleased]
 
+### Changed
+
+- F13: merge permitted user Rust flags from Cargo environment and hierarchical
+  build/target configuration in Cargo's order. Refuse conflicting managed
+  linker, sysroot, target, CPU/static and provider PIE settings with actionable
+  diagnostics. Host build scripts/proc macros retain native settings.
+- Saved plain-Cargo settings use the new sibling `libc-rustc` compiler guard;
+  overrides that lose managed flags or add conflicting flags now fail. Regenerate
+  saved settings and install all seven helpers together. Managed rustdoc's existing
+  independent-override refusal remains. No new dependencies.
+- Preserve configured compiler wrappers in generated settings: resolve/validate
+  executable paths with Cargo, retain global/workspace nesting, and record the
+  next wrappers instead of dropping them. Workspace guard identity changes with
+  the chain, including host artifacts. Unsafe/unsupported chains refuse with
+  guidance; an active compiler-wrapper environment override requires shell
+  output so it cannot disable the saved Cargo guard.
+- Keep every `env --format cargo` `[env]` value a string, preserving the existing
+  environment-map contract for runners and other machine consumers. Private
+  wrapper/guard entries no longer emit inline tables; no output schema migration
+  or consumer-side coercion is needed.
+
 ### Documentation
 
 - Record F13-only approval on 2026-12-27, its acceptance gate and subsequent
-  release authorization; implementation remains planned and work stops after
+  release authorization; implementation is in Unreleased and work stops after
   that release. Other feature decisions remain unchanged.
 
 - Retry visibility of newly created GitHub draft releases for up to 60 seconds;

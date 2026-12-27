@@ -189,13 +189,15 @@ fn owned_failure(binary: &str) -> Command {
 }
 
 #[test]
-fn all_five_final_errors_preserve_status_with_unwritable_stderr() {
+fn all_seven_final_errors_preserve_status_with_unwritable_stderr() {
     for binary in [
         env!("CARGO_BIN_EXE_cargo-libc"),
         env!("CARGO_BIN_EXE_libc-linker"),
         env!("CARGO_BIN_EXE_libc-runner"),
         env!("CARGO_BIN_EXE_libc-cc"),
         env!("CARGO_BIN_EXE_libc-cxx"),
+        env!("CARGO_BIN_EXE_libc-rustc"),
+        env!("CARGO_BIN_EXE_libc-rustc-workspace"),
     ] {
         let normal = owned_failure(binary).output().unwrap();
         assert_status(&normal, 1);
