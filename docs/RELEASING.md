@@ -55,6 +55,10 @@ release; its historical filename does not identify the 0.4.0 diagnostics release
 
 ## Release records
 
+[0.9.0](releases/v0.9.0.md) is the owner-authorized release candidate, prepared
+2026-12-27 after F13 merged. Publication, source tag and registry verification
+remain pending; the latest verified published version below stays 0.8.0.
+
 Latest verified registry/source release: **0.8.0** (2026-12-27).
 See the [publication record](RELEASE-0.8.0.md) for registry, tag, docs.rs,
 clean-install checks and the recovered GitHub draft-visibility incident.

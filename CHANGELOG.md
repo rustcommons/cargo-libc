@@ -11,6 +11,8 @@ Historical GitHub Release backfill is complete for the eight tags through 0.3.0;
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-27
+
 ### Changed
 
 - F13: merge permitted user Rust flags from Cargo environment and hierarchical
@@ -35,7 +37,7 @@ Historical GitHub Release backfill is complete for the eight tags through 0.3.0;
 ### Documentation
 
 - Record F13-only approval on 2026-12-27, its acceptance gate and subsequent
-  release authorization; implementation is in Unreleased and work stops after
+  release authorization; implementation ships in 0.9.0 and work stops after
   that release. Other feature decisions remain unchanged.
 
 - Retry visibility of newly created GitHub draft releases for up to 60 seconds;
