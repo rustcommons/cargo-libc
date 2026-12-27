@@ -85,6 +85,12 @@ and an explicit coverage gap, not unavailable old-system infrastructure.
 
 ## Release documentation
 
+- Owner authorization, 2026-12-27: F13 (#63) is merged. Prepare cargo-libc
+  0.9.0 as a release PR with package audit, candidate-integration pins and an
+  exact-head Trusted publishing dry run. No tag, publish or merge is authorized.
+  Keep libc-abi-tools 0.6.1 and glibc-provider-sources 0.1.2 unchanged. Stop after
+  this release; all other pending feature and retain/mission decisions stand.
+
 - Owner authorization, 2026-12-27: implement F13 only after its decision record,
   then stop after its release. Prepare 0.9.0 as a separate release PR only when
   requested after the implementation merges. Other pending features and

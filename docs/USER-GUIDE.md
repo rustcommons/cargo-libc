@@ -1,7 +1,7 @@
 # cargo-libc user guide
 
-Maintained guide for cargo-libc, including Unreleased F13 changes. The latest published release is 0.8.0 (2026-12-27). See the [requirements index](REQUIREMENTS.md)
-and [release notes](releases/v0.8.0.md) for scope and verification limits.
+Maintained guide for cargo-libc, including the 0.9.0 release candidate. The latest published release is 0.8.0 (2026-12-27). See the [requirements index](REQUIREMENTS.md)
+and [0.9.0 candidate notes](releases/v0.9.0.md) for scope and verification limits.
 
 cargo-libc builds Rust programs on a current x86_64 Linux machine for older glibc
 releases. You choose the oldest glibc your users have, and cargo-libc links against
@@ -18,7 +18,7 @@ your tests under a simulation of the target's kernel.
 - [Commands](#commands)
 - [C dependencies](#c-dependencies)
 - [Testing tiers](#testing-tiers)
-- [Flag precedence](#flag-precedence-unreleased)
+- [Flag precedence](#flag-precedence-090)
 - [Plain Cargo and CI](#plain-cargo-and-ci)
 - [Python extensions (maturin)](#python-extensions-maturin)
 - [Troubleshooting](#troubleshooting)
@@ -52,7 +52,7 @@ Use your chosen distribution/toolchain policy to acquire missing packages.
 Diagnostics never install tools, prepare an alternate mode, or execute the
 suggested commands. Existing explicitly selected provider preparation still runs.
 
-E13 and E04 shipped in 0.8.0. F13 is implemented in Unreleased; its release
+E13 and E04 shipped in 0.8.0. F13 ships in 0.9.0 (publication pending); its release
 is the only subsequently approved scope. Work stops after that release. See the
 [decision ledger](FEATURE-REVIEW.md#decision-ledger).
 
@@ -103,7 +103,7 @@ cargo libc --help
 ```
 
 This installs `cargo-libc` and its helpers `libc-linker`, `libc-runner`, `libc-cc`
-and `libc-cxx` (published 0.8.0); Unreleased also installs
+and `libc-cxx` (published 0.8.0); 0.9.0 also installs
 `libc-rustc` and `libc-rustc-workspace`. Keep
 them together in one directory, because cargo-libc finds its helpers next to itself.
 
@@ -917,7 +917,7 @@ the [release policy](RELEASING.md#validation-and-deferred-qualification).
 
 | Message | Cause and fix |
 | --- | --- |
-| `Rust flag ... conflicts with cargo-libc` | Remove the named override; choose the target/provider and `--cc`/`--ld` through cargo-libc options. See [flag precedence](#flag-precedence-unreleased). |
+| `Rust flag ... conflicts with cargo-libc` | Remove the named override; choose the target/provider and `--cc`/`--ld` through cargo-libc options. See [flag precedence](#flag-precedence-090). |
 | `RUSTDOCFLAGS is already set` (or `CARGO_ENCODED_RUSTDOCFLAGS`) | Unset the rustdoc override for managed `test`/`doc`. |
 | `CC_x86_64-unknown-linux-gnu is already set` | Unset it. Your `CC`/`HOST_CC` stays in use for host code. |
 | `undefined reference to 'memfd_create'` (or another function) | The function is newer than your target. Raise the target, or avoid the function, for example by calling it through `libc::syscall`. |
@@ -1014,7 +1014,7 @@ format. Ambient C include and library search variables are removed from Clang's
 environment. That is hygiene, not a sandbox: build scripts and explicit link
 arguments can still add files.
 
-## Flag precedence (Unreleased)
+## Flag precedence (0.9.0)
 
 Managed `build`, `check`, `clippy`, `doc`, `rustc`, `install`, `test` and `run`
 ask Cargo to resolve the user's target flags, validate them, and append the

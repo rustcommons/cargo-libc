@@ -6,9 +6,9 @@
   user flags in order, and reject conflicting managed linker/sysroot/target
   settings with actionable diagnostics. Cover every Cargo rustflags source,
   generated plain-Cargo config and host/target separation with real fixtures.
-  Implemented in Unreleased; see [precedence](USER-GUIDE.md#flag-precedence-unreleased).
-- [ ] After the decision and implementation PRs merge, prepare the separately
-  requested 0.9.0 release PR. The changed flag interface and newly accepted builds
+  Shipped in 0.9.0; see [precedence](USER-GUIDE.md#flag-precedence-090).
+- [x] Owner requested the 0.9.0 release PR on 2026-12-27 after #62/#63 merged.
+  Release preparation is recorded in [the notes](releases/v0.9.0.md); publication remains pending. The changed flag interface and newly accepted builds
   require a minor under RELEASING.md. Update the package source audit as needed.
 
 **Stop after the F13 release.** E02, E01, E03, F25/E05, E06, E15, E16 and

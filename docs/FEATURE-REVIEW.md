@@ -99,7 +99,7 @@ These are estimates, not delivery dates. Each row includes a completion test.
 | F10 Adjacent | Multi-target/artifact handling (S3/S7) | One managed target and explicit executable | Later / M | Per-target caches/reports; discover only Cargo-reported artifacts; no stale-file guessing |
 | F11 Adjacent | Library outputs (S7; universal2 includes libraries) | Final dynamic executables qualified; `cdylib` (Python extensions) linked and checked since 2026-10-13 | Later / L | cdylib/staticlib/rlib rules differ; define inspection and downstream-link policy per type |
 | F12 Core | Host build/proc-macro separation (S3) | Stable explicit target + encoded target flags tested | Retain / M | Same-triple and cross-triple fixtures; no target SDK leakage into host executables; avoid undocumented Cargo overrides |
-| F13 Adjacent | Config/environment/flag resolution (S5) | Unreleased F13 merges Cargo-resolved permitted flags and guards saved settings | Next / M | Document precedence; merge permitted flags; reject conflicting linker/sysroot/target settings |
+| F13 Adjacent | Config/environment/flag resolution (S5) | 0.9.0 F13 merges Cargo-resolved permitted flags and guards saved settings | Next / M | Document precedence; merge permitted flags; reject conflicting linker/sysroot/target settings |
 | F14 Core | Normal Cargo usage without wrapper | Possible through ordinary linker configuration; recipe not qualified | Next / M | Same providers and compatibility results under plain Cargo; document separately invoked validation |
 
 ## Native dependency and compiler integration
@@ -197,14 +197,14 @@ workflow. A feature review does not authorize a rename or SDK publication.
 | F01/F02 | Retain qualified behavior | Authorized by proceed instructions; complete within tested scope | Evidence recorded below and in VALIDATION.md |
 | E13 | Friendly missing-target/tool diagnostics | Approved 2026-12-26 | Shipped in 0.8.0 via #57 before E04; explain missing Rust std target, required cc/ld/binutils/Clang or provider with exact next commands; test each diagnostic; never install automatically. |
 | E04 | Actionable symbol provenance/errors | Approved 2026-12-26 | Shipped in 0.8.0 via #58 after E13; human/JSON reports identify symbol/version/library/provider evidence and object/crate when determinable, otherwise unknown; real fixtures; reviewable alternatives without rewriting code. Stop and report before changing the producer if unpublished data/API is needed. |
-| F13 | Config/environment/flag resolution | Approved 2026-12-27 | Implement only F13 next: document precedence, merge permitted user flags, reject conflicting linker/sysroot/target settings with actionable guidance; cover Cargo env/config sources, generated plain-Cargo settings and host/target separation. Implemented in Unreleased (`src/flags.rs`, real Cargo and host/target/saved-config fixtures); release authorized afterward, stop after its release. |
+| F13 | Config/environment/flag resolution | Approved 2026-12-27 | Implement only F13 next: document precedence, merge permitted user flags, reject conflicting linker/sysroot/target settings with actionable guidance; cover Cargo env/config sources, generated plain-Cargo settings and host/target separation. Shipped in 0.9.0 (`src/flags.rs`, real Cargo and host/target/saved-config fixtures); release authorized afterward, stop after its release. |
 | F03-F12/F14-F36 and E01-E03/E05-E12/E14-E16 | As stated per row | Pending individual implementation/review | Existing implemented scope is retained; no new work on any other item, including E02, E01, E03, F25/E05, E06, E15, E16 and batches 2–4. |
 | Product mission / `cargo-libc` name | Retain for libc compatibility and optional coordination | Pending review of expanded scope | Revisit if broader toolchain/platform management becomes primary |
 
 Owner instruction, 2026-12-27: **F13 only, then release; stop after its release.**
 This approval supersedes the earlier stop boundary solely for F13 and its release.
-The owner will request the 0.9.0 release PR after the decision and implementation
-PRs merge. The minor version follows RELEASING.md: previously refused builds can
+The owner requested the 0.9.0 release PR on 2026-12-27 after #62/#63 merged.
+Publication remains pending the release pipeline. The minor version follows RELEASING.md: previously refused builds can
 run and the flag interface changes. No producer change or new dependency is
 authorized. The retain items and mission/name were not decided in this round;
 their ledger statuses above remain unchanged. All other scope stays pending.

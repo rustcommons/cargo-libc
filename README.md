@@ -23,7 +23,8 @@ Requirements are an x86_64 Linux host, Rust 1.90 or later, a Clang that supports
 `--gcc-install-dir`, GNU binutils, and GCC. See
 [Install](https://github.com/rustcommons/cargo-libc/blob/main/docs/USER-GUIDE.md#install). The seven installed executables (`cargo-libc`,
 `libc-linker`, `libc-runner`, `libc-cc`, `libc-cxx`, `libc-rustc`, `libc-rustc-workspace`) must stay in one directory.
-Unreleased F13 adds `libc-rustc` and `libc-rustc-workspace`; published 0.8.0 installs the other five.
+0.9.0 adds `libc-rustc` and `libc-rustc-workspace`; published 0.8.0 installs the other five.
+0.9.0 publication is pending; see the [candidate notes](https://github.com/rustcommons/cargo-libc/blob/main/docs/releases/v0.9.0.md).
 
 ```sh
 cargo install cargo-libc --locked
