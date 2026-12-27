@@ -19,8 +19,14 @@ Historical GitHub Release backfill is complete for the eight tags through 0.3.0;
   diagnostics. Host build scripts/proc macros retain native settings.
 - Saved plain-Cargo settings use the new sibling `libc-rustc` compiler guard;
   overrides that lose managed flags or add conflicting flags now fail. Regenerate
-  saved settings and install all six helpers together. Managed rustdoc's existing
+  saved settings and install all seven helpers together. Managed rustdoc's existing
   independent-override refusal remains. No new dependencies.
+- Preserve configured compiler wrappers in generated settings: resolve/validate
+  executable paths with Cargo, retain global/workspace nesting, and record the
+  next wrappers instead of dropping them. Workspace guard identity changes with
+  the chain, including host artifacts. Unsafe/unsupported chains refuse with
+  guidance; an active compiler-wrapper environment override requires shell
+  output so it cannot disable the saved Cargo guard.
 
 ### Documentation
 

@@ -8,10 +8,14 @@ use std::{
     process::Command,
     sync::atomic::{AtomicUsize, Ordering},
 };
-const CAPTURE: &str = "CARGO_LIBC_FLAG_CAPTURE";
+pub(crate) const CAPTURE: &str = "CARGO_LIBC_FLAG_CAPTURE";
+pub(crate) const QUERY: &str = "CARGO_LIBC_WRAPPER_QUERY";
+pub(crate) const NEXT: &str = "CARGO_LIBC_NEXT_RUSTC_WRAPPER";
+pub(crate) const WORKSPACE_GUARD: &str = "CARGO_LIBC_WORKSPACE_GUARD";
+pub(crate) const NEXT_WORKSPACE: &str = "CARGO_LIBC_NEXT_RUSTC_WORKSPACE_WRAPPER";
 const GUARD: &str = "CARGO_LIBC_REQUIRED_FLAGS";
 const LIMIT: usize = 1024 * 1024;
-static NEXT: AtomicUsize = AtomicUsize::new(0);
+static NEXT_ID: AtomicUsize = AtomicUsize::new(0);
 struct Probe(PathBuf);
 impl Drop for Probe {
     fn drop(&mut self) {
@@ -47,10 +51,39 @@ pub(crate) fn decode(s: &str) -> Vec<String> {
 
 /// Internal Cargo compiler probe and saved-configuration guard. Never installs tools.
 pub fn rustc(args: impl Iterator<Item = OsString>) -> Result<i32, String> {
-    let args: Vec<_> = args.collect();
+    compiler(args, NEXT)
+}
+/// Workspace-only guard, selected by Cargo only for workspace members.
+pub fn workspace_rustc(args: impl Iterator<Item = OsString>) -> Result<i32, String> {
+    compiler(args, NEXT_WORKSPACE)
+}
+fn compiler(args: impl Iterator<Item = OsString>, next_key: &str) -> Result<i32, String> {
+    let mut args: Vec<_> = args.collect();
+    let workspace = next_key == NEXT
+        && env::var_os(WORKSPACE_GUARD)
+            .as_ref()
+            .is_some_and(|guard| args.first() == Some(guard));
+    if workspace {
+        args.remove(0);
+    }
     let (compiler, rest) = args
         .split_first()
         .ok_or("missing compiler in libc-rustc invocation")?;
+    if let Some(record) = env::var_os(QUERY) {
+        // Only our generated guards understand this private discovery protocol.
+        // Cargo has applied [env] by this point, including previously saved chains.
+        let saved = match env::var(next_key) {
+            Ok(value) => value,
+            Err(env::VarError::NotPresent) => String::new(),
+            Err(_) => {
+                return Err(format!(
+                "{next_key} is not UTF-8; correct the saved wrapper path and regenerate settings"
+            ))
+            }
+        };
+        fs::write(record, saved).map_err(|e| e.to_string())?;
+        return Ok(93);
+    }
     let target = rest
         .iter()
         .any(|a| a == "--target" || a.to_string_lossy().starts_with("--target="));
@@ -108,13 +141,41 @@ pub fn rustc(args: impl Iterator<Item = OsString>) -> Result<i32, String> {
     } else {
         return Err("libc-rustc needs generated cargo-libc settings; regenerate with `cargo libc env --format cargo` or use `cargo libc build`".into());
     }
-    let mut cmd = Command::new(compiler);
+    // Discovery/flag probes bypass user wrappers. Normal saved builds retain
+    // Cargo's global -> workspace -> rustc nesting, with each guard in its role.
+    let next = if env::var_os(CAPTURE).is_none() {
+        env::var_os(next_key).filter(|s| !s.is_empty())
+    } else {
+        None
+    };
+    let workspace_next = if workspace && env::var_os(CAPTURE).is_none() {
+        env::var_os(NEXT_WORKSPACE).filter(|s| !s.is_empty())
+    } else {
+        None
+    };
+    let mut cmd = Command::new(
+        next.as_ref()
+            .or(workspace_next.as_ref())
+            .unwrap_or(compiler),
+    );
+    if next.is_some() {
+        if let Some(wrapper) = &workspace_next {
+            cmd.arg(wrapper);
+        }
+    }
+    if next.is_some() || workspace_next.is_some() {
+        cmd.arg(compiler);
+    }
     cmd.args(rest);
-    Ok(cmd
-        .status()
-        .map_err(|e| format!("cannot run Rust compiler {compiler:?}: {e}"))?
-        .code()
-        .unwrap_or(1))
+    let status = cmd.status().map_err(|e| {
+        if let Some(wrapper) = next.as_ref().or(workspace_next.as_ref()) {
+            let key = if next.is_some() { next_key } else { NEXT_WORKSPACE };
+            format!("cannot run saved {key} wrapper {wrapper:?}: {e}; correct the original wrapper option and regenerate with `cargo libc env`")
+        } else {
+            format!("cannot run Rust compiler {compiler:?}: {e}")
+        }
+    })?;
+    Ok(status.code().unwrap_or(1))
 }
 fn contains_sequence(args: &[String], required: &[String]) -> bool {
     !required.is_empty() && args.windows(required.len()).any(|w| w == required)
@@ -175,7 +236,7 @@ pub fn resolve_for(
     let dir = env::temp_dir().join(format!(
         "cargo-libc-flags-{}-{}",
         std::process::id(),
-        NEXT.fetch_add(1, Ordering::Relaxed)
+        NEXT_ID.fetch_add(1, Ordering::Relaxed)
     ));
     fs::create_dir(&dir).map_err(|e| format!("cannot create Cargo flag probe: {e}"))?;
     let probe = Probe(dir);

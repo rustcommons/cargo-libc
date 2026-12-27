@@ -16,12 +16,13 @@
 //!
 //! # The library
 //!
-//! This library is the implementation of cargo-libc's six executables, and is not
+//! This library is the implementation of cargo-libc's seven executables, and is not
 //! meant to be used directly. Its public items are their entry points:
 //!
 //! | Executable | Entry point | Role |
 //! | --- | --- | --- |
 //! | `cargo-libc` | [`cli::run`] | The `cargo libc` command |
+//! | `libc-rustc-workspace` | [`flags::workspace_rustc`] | Internal workspace-only compiler guard |
 //! | `libc-rustc` | [`flags::rustc`] | Internal flag probe and saved-config compiler guard |
 //! | `libc-linker` | [`toolchain::run_linker`] | The linker Cargo calls for target units |
 //! | `libc-runner` | [`simulate::run_program`] | Cargo's target runner for `test` and `run` |
@@ -56,3 +57,4 @@ pub mod simulate;
 mod symbols;
 pub mod toolchain;
 mod version;
+mod wrappers;

@@ -103,7 +103,8 @@ cargo libc --help
 ```
 
 This installs `cargo-libc` and its helpers `libc-linker`, `libc-runner`, `libc-cc`
-and `libc-cxx` (published 0.8.0); Unreleased also installs `libc-rustc`. Keep
+and `libc-cxx` (published 0.8.0); Unreleased also installs
+`libc-rustc` and `libc-rustc-workspace`. Keep
 them together in one directory, because cargo-libc finds its helpers next to itself.
 
 Release 0.5.0 adds an explicit two-file
@@ -784,7 +785,8 @@ Things to keep in mind:
   guards compiler calls; `RUSTFLAGS`/`CARGO_ENCODED_RUSTFLAGS` replacement fails
   with guidance to unset the override or use `cargo libc build` for merging.
   Add permitted flags to the target table instead. Generated settings reserve
-  both compiler-wrapper settings; do not replace or disable those guards.
+  both compiler-wrapper settings and preserve existing user-wrapper chains; do
+  not replace or disable the guards.
   Regenerate old saved settings to get this protection.
 - **Plain Cargo does not run cargo-libc's post-build inspection.** The provider
   still constrains linking, but inspect each output separately. Add `--kernel` or
@@ -1075,9 +1077,38 @@ describe the target, as Cargo normally does. This preserves F12.
 Generated plain-Cargo settings use Cargo's target-flag merging, plus `libc-rustc`
 compiler guards. A higher-priority global override that loses the managed list,
 or an additive conflicting target flag, fails before target compilation. Both
-compiler-wrapper settings are reserved by saved configuration; the workspace
-wrapper identity also separates previously cached unmanaged workspace artifacts.
-Do not combine saved settings with a replacement wrapper. Plain Cargo has no
+compiler-wrapper settings are reserved by saved configuration. Existing wrappers
+are detected through Cargo (environment overrides `build.rustc-wrapper` /
+`build.rustc-workspace-wrapper` in its config chain), resolved to installed
+absolute executable paths, and saved as `CARGO_LIBC_NEXT_RUSTC_WRAPPER` and
+`CARGO_LIBC_NEXT_RUSTC_WORKSPACE_WRAPPER`. The outer guard checks flags, then
+user general wrapper → user workspace wrapper → compiler preserves Cargo's
+nesting. Cargo selects the workspace part only for workspace members. Non-workspace
+dependencies never receive the user's workspace wrapper. Managed commands keep
+Cargo's original wrappers active in the real build after the flag probe.
+
+Wrapper discovery makes controlled, failed Cargo `-vV` queries with a missing
+probe compiler, one wrapper at a time. User wrappers can run for those version
+queries, but no source compilation or build scripts run. Only an exact bounded
+Cargo command header is accepted; unfamiliar layouts, missing/non-executable or
+recursive wrappers, and ambiguous executable/argument settings refuse generation
+with the wrapper option and a repair command. Use a script for wrapper arguments.
+
+A separate `libc-rustc-workspace` helper keeps the roles unambiguous. A retained
+copy in `CARGO_HOME/libc-rustc-guards` identifies the recorded chain and helper
+content, so changing workspace wrappers also invalidates cached host build
+scripts/proc macros. Keep that cache while saved settings use it; regenerate if
+it is cleared. Copies are checked against their exact chain and executable;
+they are cache artifacts of installed helpers, not downloaded tools.
+
+An environment `RUSTC_WRAPPER` / `RUSTC_WORKSPACE_WRAPPER` override (even empty),
+or their `CARGO_BUILD_*` counterparts, overrides a TOML guard. The guard must
+remain outside user caches, and its workspace identity must stay visible to
+Cargo. `--format cargo` refuses that case; use
+`cargo libc env --format sh` to record the user's wrapper and export the guards
+automatically. Configured wrappers in the Cargo config chain work with TOML
+output. Regenerate when changing wrappers, rather than replacing the generated
+guards or editing the private next-wrapper variables. Plain Cargo has no
 post-build verification: continue to inspect its output separately. Managed
 commands accept user flags from the table; do not mix their configuration with
 an already generated managed target table.

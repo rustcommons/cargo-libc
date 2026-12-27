@@ -800,8 +800,28 @@ pub(crate) fn plain_cargo(
     let runner = sibling("libc-runner")?;
     let (cc, cxx) = crate::cc::wrappers()?;
     let flags = config.rustflag_list(&driver)?;
+    let guard = sibling("libc-rustc")?;
+    let workspace_guard = sibling("libc-rustc-workspace")?;
+    if format == EnvFormat::Cargo {
+        for key in [
+            "RUSTC_WRAPPER",
+            "RUSTC_WORKSPACE_WRAPPER",
+            "CARGO_BUILD_RUSTC_WRAPPER",
+            "CARGO_BUILD_RUSTC_WORKSPACE_WRAPPER",
+        ] {
+            if let Some(value) = env::var_os(key) {
+                return Err(format!("cannot safely guard Cargo config while {key}={value:?} overrides a generated compiler guard; use `cargo libc env --format sh` to preserve and chain it automatically, or unset {key} before generating --format cargo"));
+            }
+        }
+    }
     let runner = text_path(&runner)?.to_string();
-    let mut variables: Vec<(String, String)> = Vec::new();
+    let cargo = env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
+    let mut variables = crate::wrappers::wrappers(&cargo, &[&guard, &workspace_guard])?;
+    let workspace_guard = crate::wrappers::workspace_guard(&workspace_guard, &variables)?;
+    variables.push((
+        crate::flags::WORKSPACE_GUARD.into(),
+        text_path(&workspace_guard)?.into(),
+    ));
     let (guard_key, guard_value) = crate::flags::guard_variable(&flags)?;
     variables.push((guard_key.into(), guard_value));
     variables.push((
@@ -810,7 +830,7 @@ pub(crate) fn plain_cargo(
     ));
     variables.push((
         "RUSTC_WORKSPACE_WRAPPER".into(),
-        text_path(&sibling("libc-rustc")?)?.into(),
+        text_path(&workspace_guard)?.into(),
     ));
     let utf8 = |key: &str, value: OsString| {
         value
@@ -876,8 +896,8 @@ pub(crate) fn plain_cargo(
                 "\n[target.{TARGET}]\nrustflags = [{}]\nrunner = [{}]\n\n[build]\nrustc-wrapper = {}\nrustc-workspace-wrapper = {}\nrustdocflags = [{}]\n\n[env]\n",
                 list(&flags),
                 toml_string(&runner),
-                toml_string(text_path(&sibling("libc-rustc")?)?),
-                toml_string(text_path(&sibling("libc-rustc")?)?),
+                toml_string(text_path(&guard)?),
+                toml_string(text_path(&workspace_guard)?),
                 list(&flags)
             ));
             for (key, value) in variables {
@@ -888,7 +908,12 @@ pub(crate) fn plain_cargo(
                     "{key} = {}\n",
                     if matches!(
                         key.as_str(),
-                        "RUSTC_WRAPPER" | "RUSTC_WORKSPACE_WRAPPER" | "CARGO_LIBC_REQUIRED_FLAGS"
+                        "RUSTC_WRAPPER"
+                            | "RUSTC_WORKSPACE_WRAPPER"
+                            | "CARGO_LIBC_REQUIRED_FLAGS"
+                            | crate::flags::NEXT
+                            | crate::flags::NEXT_WORKSPACE
+                            | crate::flags::WORKSPACE_GUARD
                     ) {
                         format!("{{ value = {}, force = true }}", toml_string(&value))
                     } else {

@@ -81,6 +81,10 @@ pub fn linker_syntax(data: &[u8]) {
 /// Cargo probe records and managed Rust flag conflicts; no command is executed.
 pub fn rust_flags(data: &[u8]) {
     if let Ok(text) = std::str::from_utf8(data) {
+        let _ = black_box(crate::wrappers::wrapper_command(
+            text,
+            "cargo-libc-probe-marker",
+        ));
         let flags = crate::flags::decode(text);
         let _ = black_box(crate::flags::validate(&flags, true));
         let _ = black_box(crate::flags::validate(&flags, false));

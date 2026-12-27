@@ -21,9 +21,9 @@ shared libraries (`cdylib`); other architectures and C libraries are planned.
 
 Requirements are an x86_64 Linux host, Rust 1.90 or later, a Clang that supports
 `--gcc-install-dir`, GNU binutils, and GCC. See
-[Install](https://github.com/rustcommons/cargo-libc/blob/main/docs/USER-GUIDE.md#install). The six installed executables (`cargo-libc`,
-`libc-linker`, `libc-runner`, `libc-cc`, `libc-cxx`, `libc-rustc`) must stay in one directory.
-Unreleased F13 adds `libc-rustc`; published 0.8.0 installs the other five.
+[Install](https://github.com/rustcommons/cargo-libc/blob/main/docs/USER-GUIDE.md#install). The seven installed executables (`cargo-libc`,
+`libc-linker`, `libc-runner`, `libc-cc`, `libc-cxx`, `libc-rustc`, `libc-rustc-workspace`) must stay in one directory.
+Unreleased F13 adds `libc-rustc` and `libc-rustc-workspace`; published 0.8.0 installs the other five.
 
 ```sh
 cargo install cargo-libc --locked
