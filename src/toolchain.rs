@@ -904,22 +904,9 @@ pub(crate) fn plain_cargo(
                 if matches!(key.as_str(), "RUSTC_WRAPPER" | "RUSTC_WORKSPACE_WRAPPER") {
                     continue;
                 }
-                out.push_str(&format!(
-                    "{key} = {}\n",
-                    if matches!(
-                        key.as_str(),
-                        "RUSTC_WRAPPER"
-                            | "RUSTC_WORKSPACE_WRAPPER"
-                            | "CARGO_LIBC_REQUIRED_FLAGS"
-                            | crate::flags::NEXT
-                            | crate::flags::NEXT_WORKSPACE
-                            | crate::flags::WORKSPACE_GUARD
-                    ) {
-                        format!("{{ value = {}, force = true }}", toml_string(&value))
-                    } else {
-                        toml_string(&value)
-                    }
-                ));
+                // Keep the established string-map contract: consumers also use
+                // this table as a process environment, not only as Cargo TOML.
+                out.push_str(&format!("{key} = {}\n", toml_string(&value)));
             }
         }
     }

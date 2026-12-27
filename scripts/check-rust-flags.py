@@ -62,6 +62,14 @@ with tempfile.TemporaryDirectory(prefix='cargo-libc-f13-real-') as temporary:
     # Generate in a clean configuration context, then append permitted user cfgs.
     config.unlink()
     saved = run([bins / 'cargo-libc', 'env', *selection, '--format', 'cargo'], app)
+    # This is a public string-map contract, also consumed outside Cargo by
+    # check-run-streams.py and check-clock-profile.py. Do not flatten/coerce dicts.
+    exported = tomllib.loads(saved)['env']
+    assert exported and all(isinstance(value, str) for value in exported.values()), exported
+    flattened = env | exported
+    direct = subprocess.run([str(bins / 'libc-runner'), str(artifact)], cwd=app,
+                            env=flattened, capture_output=True, text=True)
+    assert direct.returncode == 0 and 'target=true' in direct.stdout, direct
     config.write_text(saved + '\n[target.\'cfg(all())\']\nrustflags=["--cfg","f13_user"]\n')
     plain = ['cargo', 'build', '--target', triple, '--offline', '--target-dir', root / 'plain']
     run(plain, app)

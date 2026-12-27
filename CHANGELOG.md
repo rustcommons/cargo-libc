@@ -27,6 +27,10 @@ Historical GitHub Release backfill is complete for the eight tags through 0.3.0;
   the chain, including host artifacts. Unsafe/unsupported chains refuse with
   guidance; an active compiler-wrapper environment override requires shell
   output so it cannot disable the saved Cargo guard.
+- Keep every `env --format cargo` `[env]` value a string, preserving the existing
+  environment-map contract for runners and other machine consumers. Private
+  wrapper/guard entries no longer emit inline tables; no output schema migration
+  or consumer-side coercion is needed.
 
 ### Documentation
 

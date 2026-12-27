@@ -1075,7 +1075,14 @@ and proc macros, even on a same-triple host. Build-script *environment* cfgs sti
 describe the target, as Cargo normally does. This preserves F12.
 
 Generated plain-Cargo settings use Cargo's target-flag merging, plus `libc-rustc`
-compiler guards. A higher-priority global override that loses the managed list,
+compiler guards. The `--format cargo` TOML `[env]` table retains string values for
+every entry, including the private guard/wrapper entries. Consumers may use that
+table as a string environment map; plain Cargo also needs the generated target
+and build tables. Cargo's ordinary environment precedence applies: existing shell
+values win over these string entries. Use a fresh shell when changing formats;
+do not mix old private exports with a new saved configuration.
+
+A higher-priority global override that loses the managed list,
 or an additive conflicting target flag, fails before target compilation. Both
 compiler-wrapper settings are reserved by saved configuration. Existing wrappers
 are detected through Cargo (environment overrides `build.rustc-wrapper` /
